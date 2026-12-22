@@ -2,7 +2,7 @@
   "name": "Code de la Route",
   "short_name": "CodeRoute",
   "description": "Application d'entraînement au Code de la Route français — Auto & Moto. Questions à choix unique et multiple, mode examen chronométré, suivi de progression.",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "background_color": "#0f172a",

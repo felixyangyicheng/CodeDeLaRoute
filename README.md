@@ -185,6 +185,7 @@ CodeDeLaRoute/
 - 🧩 **Refactor** — `Components/QuizResults.razor` extrait de Quiz.razor (618 → ~400 lignes), `Models/CategoryIcons.cs` (3 implémentations dupliquées → 1), timers dédupliqués (`StartTimer()`), constantes d'examen unifiées dans `EtgThemes`, `async void` → `async Task`
 - 🧪 **Tests unitaires** — Nouveau projet `CodeDeLaRoute.Tests` (xUnit, 46 tests) : mapping thématique ETG, intégrité des 4 fichiers JSON de questions, stratégies de variantes, statistiques localStorage ; exécutés dans les 2 workflows CI
 - 🛡️ **JS interop** — `StatisticsService` : appels localStorage protégés par try/catch (BL0016), quota/privé/Navigation ignorés silencieusement
+- 🛠️ **GitHub Pages réparé** — source Pages = branche `gh-pages` (legacy) : le workflow ne passe plus par `environment: github-pages`/`deploy-pages` (rejeté par les règles de protection) et pousse désormais les artefacts sur `gh-pages` avec `base href="/CodeDeLaRoute/"` (l'ancien build avait `base="/"`, l'app ne démarrait pas sur les project pages) ; `manifest.start_url` → `"./"` (compatible domaines racine et sous-chemins)
 
 ### v2.2 — Optimisations .NET 11 Preview 5 (2026-06-18)
 

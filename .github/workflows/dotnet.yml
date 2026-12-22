@@ -1,4 +1,6 @@
-# from https://github.com/ILoveDotNet/ilovedotnet/blob/main/.github/workflows/deployment.yml
+# build + test + deploy — GitHub Pages via gh-pages branch (legacy source).
+# 注意：本仓库的 Pages 源是 gh-pages 分支（非 GitHub Actions），因此不再使用
+# environment: github-pages + actions/deploy-pages（会被环境保护规则拒绝）。
 name: build and test and deploy
 
 on:
@@ -16,19 +18,14 @@ env:
   TZ: Europe/Paris
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: "pages"
+  group: gh-pages
   cancel-in-progress: false
 
 jobs:
   build-test-deploy-blazor:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -68,53 +65,49 @@ jobs:
       - name: Run unit tests
         run: dotnet test ./CodeDeLaRoute.Tests/CodeDeLaRoute.Tests.csproj --configuration Release --no-restore
 
-      - name: Install .NET Report Generator
-        run: dotnet tool install -g dotnet-reportgenerator-globaltool
-
       - name: Publish Blazor Project
-        run: dotnet publish ./CodeDeLaRoute.csproj -c Release -p:GHPages=true -o wwwroot --nologo
+        run: dotnet publish ./CodeDeLaRoute.csproj -c Release -o publish --nologo
 
       - name: Fix publish output for GitHub Pages
         run: |
           # Blazor GHPages=true may create nested wwwroot/wwwroot/
-          if [ -d ./wwwroot/wwwroot ]; then
-            cp -r ./wwwroot/wwwroot/* ./wwwroot/ 2>/dev/null || true
-            rm -rf ./wwwroot/wwwroot
+          if [ -d ./publish/wwwroot/wwwroot ]; then
+            cp -r ./publish/wwwroot/wwwroot/* ./publish/wwwroot/ 2>/dev/null || true
+            rm -rf ./publish/wwwroot/wwwroot
             echo "Merged nested wwwroot/ to parent"
           fi
           # Replace #[.{fingerprint}] placeholder with actual boot loader filename
-          BOOT_JS=$(find ./wwwroot/_framework -maxdepth 1 -name 'blazor.webassembly*.js' ! -name '*.br' ! -name '*.gz' 2>/dev/null | head -1)
+          BOOT_JS=$(find ./publish/wwwroot/_framework -maxdepth 1 -name 'blazor.webassembly*.js' ! -name '*.br' ! -name '*.gz' 2>/dev/null | head -1)
           if [ -n "$BOOT_JS" ]; then
             BOOT_NAME=$(basename "$BOOT_JS")
-            sed -i "s|_framework/blazor\.webassembly#\[\.{fingerprint}\]\.js|_framework/${BOOT_NAME}|g" ./wwwroot/index.html
+            sed -i "s|_framework/blazor\.webassembly#\[\.{fingerprint}\]\.js|_framework/${BOOT_NAME}|g" ./publish/wwwroot/index.html
             echo "Fixed boot loader: ${BOOT_NAME}"
           else
             echo "WARNING: blazor.webassembly JS not found"
           fi
 
-      - name: touch 404.html & .nojekyll
-        run: |
-          touch ./wwwroot/.nojekyll
-          cp ./wwwroot/index.html ./wwwroot/404.html
-          echo "Dernière modification: $(date +"%Y-%m-%dT%I:%M:%pZ")" > ./wwwroot/README.md
-
-      - name: Rewrite base href
+      - name: Rewrite base href for project pages
         uses: SteveSandersonMS/ghaction-rewrite-base-href@v1.1.0
         with:
-          html_path: ./wwwroot/index.html
-          base_href: /
+          html_path: ./publish/wwwroot/index.html
+          base_href: /CodeDeLaRoute/
 
-      - name: Setup Pages
-        if: ${{ github.actor != 'dependabot[bot]' && github.event_name != 'pull_request' }}
-        uses: actions/configure-pages@v5
+      - name: touch 404.html & .nojekyll
+        run: |
+          touch ./publish/wwwroot/.nojekyll
+          # 404 兜底 SPA 路由；此时 base href 已重写为 /CodeDeLaRoute/
+          cp ./publish/wwwroot/index.html ./publish/wwwroot/404.html
+          echo "Dernière modification: $(date +"%Y-%m-%dT%I:%M:%pZ")" > ./publish/wwwroot/README.md
 
-      - name: Upload artifact
+      - name: Deploy to gh-pages branch
         if: ${{ github.actor != 'dependabot[bot]' && github.event_name != 'pull_request' }}
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: './wwwroot'
-
-      - name: Deploy to GitHub Pages
-        if: ${{ github.actor != 'dependabot[bot]' && github.event_name != 'pull_request' }}
-        id: deployment
-        uses: actions/deploy-pages@v4
+        run: |
+          cp -r publish/wwwroot /tmp/gh-output
+          cd /tmp/gh-output
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b gh-pages
+          git add .
+          git commit -m "build: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
