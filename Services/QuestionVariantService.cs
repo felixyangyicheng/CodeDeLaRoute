@@ -36,8 +36,10 @@ public class QuestionVariantService
     /// <param name="count">目标变体总数</param>
     private List<Question> GenerateVariants(Question baseQ, int count)
     {
-        // 使用 HashSet + EqualityComparer<T>.Create key-selector 实现 O(1) 去重
-        var seen = new HashSet<Question>(EqualityComparer<Question>.Create(q => q.Text)) { baseQ };
+        // 使用 HashSet + EqualityComparer<T>.Create key-selector 实现 O(1) 去重。
+        // 去重键 = 题干 + 选项序列：乱序/替换干扰项类变体题干不变但选项不同，属于有效变体。
+        var seen = new HashSet<Question>(EqualityComparer<Question>.Create(
+            q => $"{q?.Text}\n{string.Join("\n", q?.Options ?? new List<string>())}")) { baseQ };
         var strategies = new List<Func<Question, Question?>>
         {
             ShuffleOptions,

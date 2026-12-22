@@ -1,5 +1,7 @@
 @page "/statistics"
+@using CodeDeLaRoute.Models
 @using CodeDeLaRoute.Services
+@using Microsoft.AspNetCore.Components.QuickGrid
 @inject StatisticsService StatsService
 @inject NavigationManager Navigation
 @implements IDisposable
@@ -60,7 +62,7 @@ else
         {
             var scoreColor = cat.AverageScore >= 80 ? Color.Success : cat.AverageScore >= 50 ? Color.Warning : Color.Error;
             <div class="d-flex align-center mb-3">
-                <MudText Typo="Typo.body2" Style="min-width:160px; font-weight:600;">@GetCategoryIcon(cat.Category) @cat.Category</MudText>
+                <MudText Typo="Typo.body2" Style="min-width:160px; font-weight:600;">@CategoryIcons.Get(cat.Category) @cat.Category</MudText>
                 <div style="flex:1; margin: 0 12px;">
                     <MudProgressLinear Color="@scoreColor" Value="@cat.AverageScore" Size="Size.Small"
                                        Style="border-radius:8px;" />
@@ -86,23 +88,17 @@ else
     </div>
 
     <MudPaper Class="pa-4" Elevation="1" Style="border-radius:16px; overflow:hidden;">
-        <QuickGrid Items="@history.AsQueryable()" Class="quickgrid-table" Style="width:100%;">
-            <PropertyColumn Property="@(e => e.FormattedDate)" Sortable="true" Title="Date">
-                <ColumnOptions>
-                    <SortBy Property="@(e => e.Date)" />
-                </ColumnOptions>
-            </PropertyColumn>
-            <TemplateColumn Title="Catégorie" Sortable="true">
-                <SortBy Property="@(e => e.Category)" />
+        <Microsoft.AspNetCore.Components.QuickGrid.QuickGrid Items="@history.AsQueryable()" Class="quickgrid-table" Style="width:100%;">
+            <Microsoft.AspNetCore.Components.QuickGrid.PropertyColumn Title="Date" Property="@(e => e.Date)" Format="{0:dd/MM/yyyy HH:mm}" Sortable="true" />
+            <Microsoft.AspNetCore.Components.QuickGrid.TemplateColumn Title="Catégorie" Sortable="true" SortBy="@(GridSort<QuizHistoryEntry>.ByAscending(e => e.Category))">
                 <ChildContent>
                     <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined"
                              Color="@(context.Category == "Toutes" ? Color.Default : Color.Primary)">
-                        @GetCategoryIcon(context.Category) @context.Category
+                        @CategoryIcons.Get(context.Category) @context.Category
                     </MudChip>
                 </ChildContent>
-            </TemplateColumn>
-            <TemplateColumn Title="Score" Sortable="true">
-                <SortBy Property="@(e => e.Score)" />
+            </Microsoft.AspNetCore.Components.QuickGrid.TemplateColumn>
+            <Microsoft.AspNetCore.Components.QuickGrid.TemplateColumn Title="Score" Sortable="true" SortBy="@(GridSort<QuizHistoryEntry>.ByDescending(e => e.Score))">
                 <ChildContent>
                     <div class="d-flex align-center gap-2">
                         <MudProgressCircular Color="@GetScoreColor(context.Score)" Size="Size.Small"
@@ -110,20 +106,12 @@ else
                         <MudText Typo="Typo.body2" Style="font-weight:700;">@($"{context.Score:0.#}%")</MudText>
                     </div>
                 </ChildContent>
-            </TemplateColumn>
-            <TemplateColumn Title="Résultat" Sortable="true">
-                <SortBy Property="@(e => e.CorrectAnswers)" />
-                <ChildContent>
-                    <MudText Typo="Typo.body2">
-                        <span style="color:var(--mud-palette-success); font-weight:600;">@context.CorrectAnswers</span>
-                        <span style="color:var(--mud-palette-text-secondary);"> / @context.TotalQuestions</span>
-                    </MudText>
-                </ChildContent>
-            </TemplateColumn>
-            <PropertyColumn Property="@(e => e.FormattedDuration)" Sortable="true" Title="Durée" />
-        </QuickGrid>
+            </Microsoft.AspNetCore.Components.QuickGrid.TemplateColumn>
+            <Microsoft.AspNetCore.Components.QuickGrid.PropertyColumn Title="Résultat" Property="@(e => e.CorrectAnswers)" Sortable="true" />
+            <Microsoft.AspNetCore.Components.QuickGrid.PropertyColumn Title="Durée" Property="@(e => e.FormattedDuration)" />
+        </Microsoft.AspNetCore.Components.QuickGrid.QuickGrid>
         <div class="d-flex justify-center mt-4">
-            <Paginator State="@paginationState" />
+            <Microsoft.AspNetCore.Components.QuickGrid.Paginator State="@paginationState" />
         </div>
     </MudPaper>
 }
@@ -154,40 +142,6 @@ else
     {
         Navigation.NavigateTo("");
     }
-    private string GetCategoryIcon(string category) => category switch
-    {
-        "Signalisation" => "🚦",
-        "Signalisation temporaire" => "🚧",
-        "Priorité" => "⚠️",
-        "Vitesse" => "⏱️",
-        "Alcool et Stupéfiants" => "🍷",
-        "Distractions et Fatigue" => "😴",
-        "Stationnement" => "🅿️",
-        "Éclairage" => "💡",
-        "Sécurité" => "🛡️",
-        "Croisement et Dépassement" => "↔️",
-        "Circulation interfile" => "🏍️",
-        "Environnement" => "🌿",
-        "Piétons et Cyclistes" => "🚶",
-        "Premiers Secours" => "🏥",
-        "Permis à Points" => "📝",
-        "Conditions Météo" => "🌧️",
-        "Conditions météo moto" => "🌧️",
-        "Tunnels et Autoroutes" => "🚇",
-        "Passages à niveau" => "🚂",
-        "Équipement" => "🪖",
-        "Maîtrise" => "🎯",
-        "Conduite" => "🏍️",
-        "Mécanique" => "🔧",
-        "Permis" => "📝",
-        "Passager" => "🧑‍🤝‍🧑",
-        "Chargement et bagages" => "📦",
-        "Assurance et documents" => "📄",
-        "Documents et Assurance" => "📄",
-        "Toutes" => "🎲",
-        _ => "📋"
-    };
-
     private Color GetScoreColor(double score) => score >= 80 ? Color.Success : score >= 50 ? Color.Warning : Color.Error;
 
     public void Dispose() { }

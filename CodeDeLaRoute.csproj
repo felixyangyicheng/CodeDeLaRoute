@@ -8,7 +8,7 @@
     <StaticWebAssetSpaFallbackEnabled>true</StaticWebAssetSpaFallbackEnabled>
     <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
 
-    <!-- .NET 11 Preview 5: 使用 CoreCLR 替代 Mono WASM 运行时，获得 JIT/GC/async 性能提升 -->
+    <!-- .NET 11: 使用 CoreCLR 替代 Mono WASM 运行时，获得 JIT/GC/async 性能提升 -->
     <UseMonoRuntime>false</UseMonoRuntime>
 
     <!-- SDK 安全检查：构建时检查 SDK 版本是否有已知漏洞或已 EOL -->
@@ -19,10 +19,17 @@
     <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
   </ItemGroup>
 
+  <!-- 嵌套的测试项目：主项目不得编译其源文件（测试项目会编译它，并额外引用本 csproj） -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0-preview.5.26302.115" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.Gateway" Version="11.0.0-preview.5.26302.115" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.QuickGrid" Version="11.0.0-preview.5.26302.115" />
+    <Compile Remove="CodeDeLaRoute.Tests\**\*.cs" />
+    <None Remove="CodeDeLaRoute.Tests\**" />
+    <Content Remove="CodeDeLaRoute.Tests\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Gateway" Version="11.0.1" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.QuickGrid" Version="11.0.1" />
     <PackageReference Include="MudBlazor" Version="9.4.0" />
   </ItemGroup>
 

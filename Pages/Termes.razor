@@ -57,18 +57,12 @@ else
     <MudPaper Class="pa-4" Elevation="1" Style="border-radius:16px;">
         <MudChipSet T="string" @bind-SelectedValues="selectedTermes"
                     SelectionMode="SelectionMode.MultiSelection"
-                    Filter="true" CheckMark="true"
-                    Variant="Variant.Outlined" Color="Color.Primary"
-                    MaxWidth="100%">
+                    CheckMark="true"
+                    Variant="Variant.Outlined" Color="Color.Primary">
             @foreach (var t in availableTermes.OrderByDescending(t => t.Count))
             {
-                var countColor = t.Count >= 20 ? "var(--mud-palette-success)" 
-                               : t.Count >= 10 ? "var(--mud-palette-warning)" 
-                               : "var(--mud-palette-text-secondary)";
                 <MudChip Value="@t.Code"
-                         Text="@($"{t.Icon} {t.Name}")"
-                         Tag="@($"{t.Count}Q")"
-                         TagColor="Color.Default" />
+                         Text="@($"{t.Icon} {t.Name} · {t.Count}Q")" />
             }
         </MudChipSet>
     </MudPaper>
@@ -87,7 +81,7 @@ else
                Disabled="@(selectedTermes.Count == 0)"
                OnClick="StartTermeQuiz">
         @(selectedTermes.Count == 1
-            ? $"Commencer — {availableTermes.First(t => t.Code == selectedTermes[0]).Name}"
+            ? $"Commencer — {availableTermes.First(t => t.Code == selectedTermes.First()).Name}"
             : $"Commencer — {selectedTermes.Count} termes sélectionnés")
     </MudButton>
 
@@ -95,7 +89,7 @@ else
     {
         <MudButton Variant="Variant.Text" Color="Color.Secondary" FullWidth="true"
                    Size="Size.Small" Class="mt-2"
-                   OnClick="() => selectedTermes.Clear()">
+                   OnClick="() => selectedTermes = new HashSet<string>()">
             Effacer la sélection
         </MudButton>
     }
@@ -109,14 +103,15 @@ else
         @foreach (var t in availableTermes.Where(t => t.Count >= 5).Take(12))
         {
             <MudItem xs="6" sm="4" md="3">
-                <MudPaper Class="pa-3 text-center term-card"
-                         Elevation="1"
-                         Style="cursor:pointer; border-radius:12px; transition: all 0.2s;"
-                         OnClick="() => StartQuickTerme(t.Code)">
-                    <MudText Typo="Typo.h6" Style="font-size:1.5rem;">@t.Icon</MudText>
-                    <MudText Typo="Typo.body2" Style="font-weight:600;">@t.Name</MudText>
-                    <MudText Typo="Typo.caption" Color="Color.Secondary">@t.Count questions</MudText>
-                </MudPaper>
+                <MudButton Variant="Variant.Outlined" FullWidth="true" Class="term-card"
+                           Style="height:auto; min-height:96px; padding:12px; border-radius:12px; white-space:normal;"
+                           OnClick="() => StartQuickTerme(t.Code)">
+                    <div class="d-flex flex-column align-center gap-1">
+                        <MudText Typo="Typo.h6" Style="font-size:1.5rem;">@t.Icon</MudText>
+                        <MudText Typo="Typo.body2" Style="font-weight:600;">@t.Name</MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@t.Count questions</MudText>
+                    </div>
+                </MudButton>
             </MudItem>
         }
     </MudGrid>
@@ -125,7 +120,7 @@ else
 @code {
     private string vehicle = "auto";
     private List<(string Code, string Name, string Icon, int Count)>? availableTermes;
-    private HashSet<string> selectedTermes = new();
+    private IReadOnlyCollection<string> selectedTermes = new HashSet<string>();
     private int questionCount = 10;
 
     protected override async Task OnInitializedAsync()
@@ -139,7 +134,7 @@ else
     private async Task SwitchVehicle(string v)
     {
         vehicle = v;
-        selectedTermes.Clear();
+        selectedTermes = new HashSet<string>();
         availableTermes = await QuestionService.GetAvailableTermesAsync(vehicle);
     }
 

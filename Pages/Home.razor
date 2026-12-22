@@ -1,5 +1,6 @@
 @page "/"
 @using CodeDeLaRoute.Services
+@using CodeDeLaRoute.Models
 @inject QuestionService QuestionService
 @inject NavigationManager Navigation
 
@@ -44,7 +45,7 @@
         <MudChip Value="@((string?)null)" Text="🎲 Toutes" Default="true" />
         @foreach (var cat in categories)
         {
-            <MudChip Value="@cat" Text="@($"{GetCategoryIcon(cat)} {cat}")" />
+            <MudChip Value="@cat" Text="@($"{CategoryIcons.Get(cat)} {cat}")" />
         }
     </MudChipSet>
 
@@ -80,7 +81,7 @@
     <MudDivider Class="my-4" />
 
     <MudButton Variant="Variant.Text" Color="Color.Secondary" FullWidth="true"
-               OnClick="() => Navigation.NavigateTo(\"/termes\")"
+               OnClick="GoTermes"
                StartIcon="@Icons.Material.Filled.FindInPage">
         📚 Exercices par termes
     </MudButton>
@@ -118,36 +119,8 @@
         Navigation.NavigateTo($"/quiz?exam=true&vehicle={vehicle}");
     }
 
-    private string GetCategoryIcon(string category) => category switch
+    private void GoTermes()
     {
-        "Signalisation" => "🚦",
-        "Signalisation temporaire" => "🚧",
-        "Priorité" => "⚠️",
-        "Vitesse" => "⏱️",
-        "Alcool et Stupéfiants" => "🍷",
-        "Distractions et Fatigue" => "😴",
-        "Stationnement" => "🅿️",
-        "Éclairage" => "💡",
-        "Sécurité" => "🛡️",
-        "Croisement et Dépassement" => "↔️",
-        "Circulation interfile" => "🏍️",
-        "Environnement" => "🌿",
-        "Piétons et Cyclistes" => "🚶",
-        "Premiers Secours" => "🏥",
-        "Permis à Points" => "📝",
-        "Conditions Météo" => "🌧️",
-        "Conditions météo moto" => "🌧️",
-        "Tunnels et Autoroutes" => "🚇",
-        "Passages à niveau" => "🚂",
-        "Équipement" => "🪖",
-        "Maîtrise" => "🎯",
-        "Conduite" => "🏍️",
-        "Mécanique" => "🔧",
-        "Permis" => "📝",
-        "Passager" => "🧑‍🤝‍🧑",
-        "Chargement et bagages" => "📦",
-        "Assurance et documents" => "📄",
-        "Documents et Assurance" => "📄",
-        _ => "📋"
-    };
+        Navigation.NavigateTo("/termes");
+    }
 }

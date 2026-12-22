@@ -71,6 +71,7 @@ CodeDeLaRoute/
 │   ├── manifest.json             # Manifeste PWA
 │   ├── service-worker.js         # Service Worker (cache offline)
 │   └── index.html                # Page hôte avec enregistrement PWA
+├── CodeDeLaRoute.Tests/          # Tests unitaires xUnit (46 tests : thèmes, variantes, JSON, stats)
 └── Program.cs                    # Configuration DI et démarrage
 ```
 
@@ -161,6 +162,7 @@ CodeDeLaRoute/
 ├── Components/StatCard.razor     # 可复用统计卡片
 ├── Layout/                       # 布局与导航
 ├── wwwroot/data/                 # JSON 题库文件（4 个）
+├── CodeDeLaRoute.Tests/          # xUnit 单元测试（46 个：主题映射/变体策略/题库完整性/统计）
 └── Program.cs                    # DI 注册与启动配置
 ```
 
@@ -174,6 +176,15 @@ CodeDeLaRoute/
 
 ---
 ## 📝 Journal des modifications / Changelog / 改动日志
+
+### v2.3 — .NET 11 stable + robustesse (2026-12-22) / 稳定版升级与加固
+
+- 🔄 **.NET 11 stable** — Paquets NuGet `11.0.0-preview.5` → `11.0.1` (WebAssembly, Gateway, QuickGrid), SDK 11.0.101
+- 🐛 **Correctifs de compilation** : collisions de noms MudBlazor 9.4 ↔ QuickGrid (`PropertyColumn`/`TemplateColumn`/`Align`), binding `MudChipSet.SelectedValues` (`IReadOnlyCollection<string>`), attributs invalides (`Filter`, `MaxWidth`, `Tag*`, `MudPaper.OnClick`), escapement `\"` invalide dans Home.razor
+- 🐛 **Bug de variantes** — La déduplication par texte seul supprimait les variantes « permutation d'options » et « substitution de distracteurs » (texte identique, options différentes) ; clé de dédup = texte + options
+- 🧩 **Refactor** — `Components/QuizResults.razor` extrait de Quiz.razor (618 → ~400 lignes), `Models/CategoryIcons.cs` (3 implémentations dupliquées → 1), timers dédupliqués (`StartTimer()`), constantes d'examen unifiées dans `EtgThemes`, `async void` → `async Task`
+- 🧪 **Tests unitaires** — Nouveau projet `CodeDeLaRoute.Tests` (xUnit, 46 tests) : mapping thématique ETG, intégrité des 4 fichiers JSON de questions, stratégies de variantes, statistiques localStorage ; exécutés dans les 2 workflows CI
+- 🛡️ **JS interop** — `StatisticsService` : appels localStorage protégés par try/catch (BL0016), quota/privé/Navigation ignorés silencieusement
 
 ### v2.2 — Optimisations .NET 11 Preview 5 (2026-06-18)
 

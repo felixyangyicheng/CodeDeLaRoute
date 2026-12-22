@@ -1,0 +1,187 @@
+@using CodeDeLaRoute.Models
+
+@*
+    测验/考试结果视图组件：从 Pages/Quiz.razor 中拆出的可复用展示组件，
+    负责 ADMIS/NON ADMIS 判定、得分环、统计卡片与逐题回顾。
+*@
+
+@{
+    var fautes = TotalQuestions - CorrectCount;
+    var passed = ExamMode ? fautes <= 5 : ScorePercent >= 70;
+}
+
+<MudPaper Class="pa-6 mt-4" Elevation="3" Style="border-radius:16px; text-align:center;">
+    <MudText Typo="Typo.h4" Style="font-weight:800;">
+        @(ExamMode ? "📋 Résultat de l’Examen" : "📊 Résultats")
+    </MudText>
+
+    @if (ExamMode)
+    {
+        if (passed)
+        {
+            <MudAlert Severity="Severity.Success" Variant="Variant.Filled" Class="my-2" Style="border-radius:12px;">
+                ✅ <strong>ADMIS</strong> — @CorrectCount/40 bonnes réponses (@fautes faute@(fautes > 1 ? "s" : ""))
+            </MudAlert>
+        }
+        else
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Filled" Class="my-2" Style="border-radius:12px;">
+                ❌ <strong>NON ADMIS</strong> — @fautes fautes (@CorrectCount/40). Maximum autorisé : 5 fautes.
+            </MudAlert>
+        }
+    }
+    else
+    {
+        var msg = ScorePercent >= 70 ? $"✅ Vous avez réussi ! ({CorrectCount}/{TotalQuestions})"
+                : $"❌ Continuez à vous entraîner ({CorrectCount}/{TotalQuestions})";
+        <MudAlert Severity="@(ScorePercent >= 70 ? Severity.Success : Severity.Warning)" Variant="Variant.Filled" Class="my-2" Style="border-radius:12px;">
+            @msg
+        </MudAlert>
+    }
+
+    <div class="d-flex justify-center mt-6 mb-4">
+        <MudProgressCircular Color="@ScoreColor" Size="Size.Large" Value="@ScorePercent"
+                             Style="width:160px; height:160px;">
+            <ChildContent>
+                <div>
+                    <MudText Typo="Typo.h4" Style="font-weight:900;">@CorrectCount/@TotalQuestions</MudText>
+                    <MudText Typo="Typo.caption">@ScorePercent.ToString("0")%</MudText>
+                </div>
+            </ChildContent>
+        </MudProgressCircular>
+    </div>
+
+    @if (ExamMode)
+    {
+        <MudText Typo="Typo.body1" Class="mb-4" Style="font-weight:500; color: var(--mud-palette-text-secondary);">
+            Seuil de réussite : <strong>35/40</strong> (5 fautes maximum)
+        </MudText>
+    }
+    else
+    {
+        <MudText Typo="Typo.h5" Class="mb-4" Style="font-weight:700;">@ResultMessage</MudText>
+    }
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="4">
+            <MudPaper Class="pa-3" Elevation="1" Style="border-radius:12px;">
+                <MudText Typo="Typo.h4" Color="Color.Success" Style="font-weight:800;">@CorrectCount</MudText>
+                <MudText Typo="Typo.caption">CORRECTES</MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="4">
+            <MudPaper Class="pa-3" Elevation="1" Style="border-radius:12px;">
+                <MudText Typo="Typo.h4" Color="Color.Error" Style="font-weight:800;">@fautes</MudText>
+                <MudText Typo="Typo.caption">FAUTES</MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="4">
+            <MudPaper Class="pa-3" Elevation="1" Style="border-radius:12px;">
+                <MudText Typo="Typo.h4" Color="Color.Primary" Style="font-weight:800;">@FormattedDuration</MudText>
+                <MudText Typo="Typo.caption">DURÉE</MudText>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    @if (showReview)
+    {
+        <MudDivider Class="my-4" />
+        @for (int i = 0; i < Results.Count; i++)
+        {
+            var qr = Results[i];
+            var borderColor = qr.IsCorrect ? "var(--mud-palette-success)" : "var(--mud-palette-error)";
+            <MudPaper Class="pa-4 mb-3 text-left" Elevation="1"
+                      Style="@($"border-radius:12px; border-left: 4px solid {borderColor};")">
+                <MudText Typo="Typo.subtitle1" Style="font-weight:600;">@(i+1). @qr.Question.Text</MudText>
+                @for (int j = 0; j < qr.Question.Options.Count; j++)
+                {
+                    var wasSelected = qr.UserAnswerIndices.Contains(j);
+                    var isCorrectOpt = qr.Question.CorrectAnswerIndices.Contains(j);
+                    var icon = wasSelected && isCorrectOpt ? Icons.Material.Filled.CheckCircle
+                             : wasSelected && !isCorrectOpt ? Icons.Material.Filled.Cancel
+                             : isCorrectOpt ? Icons.Material.Filled.RadioButtonUnchecked
+                             : Icons.Material.Filled.RadioButtonUnchecked;
+                    var clr = wasSelected && isCorrectOpt ? Color.Success
+                            : wasSelected && !isCorrectOpt ? Color.Error
+                            : isCorrectOpt ? Color.Success : Color.Default;
+
+                    <div class="d-flex align-center gap-2 mt-1">
+                        <MudIcon Icon="@icon" Color="@clr" Size="Size.Small" />
+                        <MudText Typo="Typo.body2"
+                                 Style="@(isCorrectOpt ? "font-weight:600;" : "")"
+                                 Color="@clr">
+                            @qr.Question.Options[j]
+                        </MudText>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(qr.Question.Explanation))
+                {
+                    <MudAlert Severity="Severity.Info" Variant="Variant.Text" Class="mt-2 pa-2">
+                        💡 @qr.Question.Explanation
+                    </MudAlert>
+                }
+            </MudPaper>
+        }
+    }
+
+    <div class="d-flex justify-center gap-3 mt-4">
+        <MudButton Variant="Variant.Text" OnClick="() => showReview = !showReview"
+                   StartIcon="@Icons.Material.Filled.RateReview">
+            @(showReview ? "Cacher le détail" : "Voir le détail")
+        </MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="OnRestart"
+                   StartIcon="@Icons.Material.Filled.Refresh">
+            Nouveau quiz
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="OnHome"
+                   StartIcon="@Icons.Material.Filled.Home">
+            Accueil
+        </MudButton>
+    </div>
+</MudPaper>
+
+@code {
+    /// <summary>逐题答题结果明细</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<QuestionResult> Results { get; set; } = Array.Empty<QuestionResult>();
+
+    /// <summary>是否为 ETG 考试模式（决定 ADMIS/NON ADMIS 判定规则）</summary>
+    [Parameter]
+    public bool ExamMode { get; set; }
+
+    /// <summary>答对题数</summary>
+    [Parameter]
+    public int CorrectCount { get; set; }
+
+    /// <summary>测验总题数</summary>
+    [Parameter]
+    public int TotalQuestions { get; set; }
+
+    /// <summary>测验耗时</summary>
+    [Parameter]
+    public TimeSpan Duration { get; set; }
+
+    /// <summary>点击「Nouveau quiz」时回调</summary>
+    [Parameter]
+    public EventCallback OnRestart { get; set; }
+
+    /// <summary>点击「Accueil」时回调</summary>
+    [Parameter]
+    public EventCallback OnHome { get; set; }
+
+    private bool showReview;
+
+    private double ScorePercent => TotalQuestions > 0 ? (double)CorrectCount / TotalQuestions * 100 : 0;
+
+    private Color ScoreColor => ScorePercent >= 80 ? Color.Success : ScorePercent >= 50 ? Color.Warning : Color.Error;
+
+    private string ResultMessage => ScorePercent switch
+    {
+        >= 90 => "🎉 Excellent ! Vous êtes prêt pour l’examen !",
+        >= 75 => "👍 Bon travail ! Encore un peu d’effort !",
+        >= 50 => "😊 Pas mal, mais révisez encore !",
+        _ => "📚 Il faut réviser davantage. Courage !"
+    };
+
+    private string FormattedDuration => $"{(int)Duration.TotalMinutes:D2}:{Duration.Seconds:D2}";
+}

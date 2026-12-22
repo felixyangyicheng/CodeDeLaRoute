@@ -58,7 +58,14 @@ public class StatisticsService
         if (history.Count > 100)
             history = history.OrderByDescending(h => h.Date).Take(100).ToList();
         var json = JsonSerializer.Serialize(history);
-        await _js.InvokeVoidAsync("localStorage.setItem", StorageKey, json);
+        try
+        {
+            await _js.InvokeVoidAsync("localStorage.setItem", StorageKey, json);
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
+        {
+            // localStorage 可能不可用（配额已满、隐私模式、页面正在导航）：静默忽略
+        }
     }
 
     /// <summary>
@@ -66,7 +73,14 @@ public class StatisticsService
     /// </summary>
     public async Task ClearHistoryAsync()
     {
-        await _js.InvokeVoidAsync("localStorage.removeItem", StorageKey);
+        try
+        {
+            await _js.InvokeVoidAsync("localStorage.removeItem", StorageKey);
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
+        {
+            // 同上：JS 互操作在页面卸载/隐私模式下可能失败
+        }
     }
 
     /// <summary>

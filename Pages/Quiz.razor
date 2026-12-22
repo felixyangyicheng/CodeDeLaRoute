@@ -17,151 +17,15 @@
 }
 else if (showResults)
 {
-    var fautes = questions.Count - correctCount;
-    var passed = ExamMode ? fautes <= 5 : ScorePercent >= 70;
-
-    <MudPaper Class="pa-6 mt-4" Elevation="3" Style="border-radius:16px; text-align:center;">
-        <MudText Typo="Typo.h4" Style="font-weight:800;">
-            @(ExamMode ? "📋 Résultat de l&apos;Examen" : "📊 Résultats")
-        </MudText>
-
-        @if (ExamMode)
-        {
-            if (passed)
-            {
-                <MudAlert Severity="Severity.Success" Variant="Variant.Filled" Class="my-2" Style="border-radius:12px;">
-                    ✅ <strong>ADMIS</strong> — @correctCount/40 bonnes réponses (@fautes faute@(fautes > 1 ? "s" : ""))
-                </MudAlert>
-            }
-            else
-            {
-                <MudAlert Severity="Severity.Error" Variant="Variant.Filled" Class="my-2" Style="border-radius:12px;">
-                    ❌ <strong>NON ADMIS</strong> — @fautes fautes (@correctCount/40). Maximum autorisé : 5 fautes.
-                </MudAlert>
-            }
-        }
-        else
-        {
-            var msg = ScorePercent >= 70 ? $"✅ Vous avez réussi ! ({correctCount}/{questions.Count})"
-                    : $"❌ Continuez à vous entraîner ({correctCount}/{questions.Count})";
-            <MudAlert Severity="@(ScorePercent >= 70 ? Severity.Success : Severity.Warning)" Variant="Variant.Filled" Class="my-2" Style="border-radius:12px;">
-                @msg
-            </MudAlert>
-        }
-
-        <div class="d-flex justify-center mt-6 mb-4">
-            <MudProgressCircular Color="@GetScoreColor()" Size="Size.Large" Value="@ScorePercent"
-                                 Style="width:160px; height:160px;">
-                <ChildContent>
-                    <div>
-                        <MudText Typo="Typo.h4" Style="font-weight:900;">@correctCount/@questions.Count</MudText>
-                        <MudText Typo="Typo.caption">@ScorePercent.ToString("0")%</MudText>
-                    </div>
-                </ChildContent>
-            </MudProgressCircular>
-        </div>
-
-        @if (ExamMode)
-        {
-            <MudText Typo="Typo.body1" Class="mb-4" Style="font-weight:500; color: var(--mud-palette-text-secondary);">
-                Seuil de réussite : <strong>35/40</strong> (5 fautes maximum)
-            </MudText>
-        }
-        else
-        {
-            <MudText Typo="Typo.h5" Class="mb-4" Style="font-weight:700;">@GetResultMessage()</MudText>
-        }
-
-        <MudGrid Spacing="3" Class="mb-4">
-            <MudItem xs="4">
-                <MudPaper Class="pa-3" Elevation="1" Style="border-radius:12px;">
-                    <MudText Typo="Typo.h4" Color="Color.Success" Style="font-weight:800;">@correctCount</MudText>
-                    <MudText Typo="Typo.caption">CORRECTES</MudText>
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="4">
-                <MudPaper Class="pa-3" Elevation="1" Style="border-radius:12px;">
-                    <MudText Typo="Typo.h4" Color="Color.Error" Style="font-weight:800;">@fautes</MudText>
-                    <MudText Typo="Typo.caption">FAUTES</MudText>
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="4">
-                <MudPaper Class="pa-3" Elevation="1" Style="border-radius:12px;">
-                    <MudText Typo="Typo.h4" Color="Color.Primary" Style="font-weight:800;">@FormatDuration()</MudText>
-                    <MudText Typo="Typo.caption">DURÉE</MudText>
-                </MudPaper>
-            </MudItem>
-        </MudGrid>
-
-        @if (showReview)
-        {
-            <MudDivider Class="my-4" />
-            @for (int i = 0; i < questionResults.Count; i++)
-            {
-                var qr = questionResults[i];
-                var borderColor = qr.IsCorrect ? "var(--mud-palette-success)" : "var(--mud-palette-error)";
-                <MudPaper Class="pa-4 mb-3 text-left" Elevation="1"
-                          Style="@($"border-radius:12px; border-left: 4px solid {borderColor};")">
-                    <MudText Typo="Typo.subtitle1" Style="font-weight:600;">@(i+1). @qr.Question.Text</MudText>
-                    @for (int j = 0; j < qr.Question.Options.Count; j++)
-                    {
-                        var wasSelected = qr.UserAnswerIndices.Contains(j);
-                        var isCorrectOpt = qr.Question.CorrectAnswerIndices.Contains(j);
-                        var icon = wasSelected && isCorrectOpt ? Icons.Material.Filled.CheckCircle
-                                 : wasSelected && !isCorrectOpt ? Icons.Material.Filled.Cancel
-                                 : isCorrectOpt ? Icons.Material.Filled.RadioButtonUnchecked
-                                 : Icons.Material.Filled.RadioButtonUnchecked;
-                        var clr = wasSelected && isCorrectOpt ? Color.Success
-                                : wasSelected && !isCorrectOpt ? Color.Error
-                                : isCorrectOpt ? Color.Success : Color.Default;
-
-                        <div class="d-flex align-center gap-2 mt-1">
-                            <MudIcon Icon="@icon" Color="@clr" Size="Size.Small" />
-                            <MudText Typo="Typo.body2"
-                                     Style="@(isCorrectOpt ? "font-weight:600;" : "")"
-                                     Color="@clr">
-                                @qr.Question.Options[j]
-                            </MudText>
-                        </div>
-                    }
-                    @if (!string.IsNullOrEmpty(qr.Question.Explanation))
-                    {
-                        <MudAlert Severity="Severity.Info" Variant="Variant.Text" Class="mt-2 pa-2">
-                            💡 @qr.Question.Explanation
-                        </MudAlert>
-                    }
-                </MudPaper>
-            }
-        }
-
-        <div class="d-flex justify-center gap-3 mt-4">
-            <MudButton Variant="Variant.Text" OnClick="() => showReview = !showReview"
-                       StartIcon="@Icons.Material.Filled.RateReview">
-                @(showReview ? "Cacher le détail" : "Voir le détail")
-            </MudButton>
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RestartQuiz"
-                       StartIcon="@Icons.Material.Filled.Refresh">
-                Nouveau quiz
-            </MudButton>
-            <MudButton Variant="Variant.Outlined" OnClick="GoHome"
-                       StartIcon="@Icons.Material.Filled.Home">
-                Accueil
-            </MudButton>
-        </div>
-    </MudPaper>
+    <QuizResults Results="questionResults" ExamMode="ExamMode" CorrectCount="correctCount"
+                 TotalQuestions="questions.Count" Duration="endTime - startTime"
+                 OnRestart="RestartQuiz" OnHome="GoHome" />
 }
 else
 {
     var q = CurrentQuestion;
-    var diffColor = q.Difficulty switch
-    {
-        DifficultyLevel.Facile => Color.Success,
-        DifficultyLevel.Moyen => Color.Warning,
-        DifficultyLevel.Difficile => Color.Error,
-        _ => Color.Default
-    };
 
-    @* --- Header with per-question timer --- *@
+    @* --- Termes banner (quiz-par-termes mode) --- *@
     @if (SelectedTermes.Count > 0)
     {
         <MudPaper Class="pa-2 mb-3" Style="border-radius:8px; background: var(--mud-palette-primary-hover); border-left: 4px solid var(--mud-palette-primary);">
@@ -183,6 +47,8 @@ else
             </div>
         </MudPaper>
     }
+
+    @* --- Header with per-question timer --- *@
     <div class="d-flex align-center justify-space-between mb-2 mt-4 gap-2 flex-wrap">
         <MudText Typo="Typo.subtitle2">
             Question <strong>@(currentIndex + 1)</strong> / @questions.Count
@@ -206,9 +72,9 @@ else
 
     <div class="d-flex align-center gap-2 mb-3">
         <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">
-            @GetCategoryIcon(q.Category) @q.Category
+            @CategoryIcons.Get(q.Category) @q.Category
         </MudChip>
-        <MudChip T="string" Size="Size.Small" Variant="Variant.Filled" Color="@diffColor">
+        <MudChip T="string" Size="Size.Small" Variant="Variant.Filled" Color="@GetDifficultyColor(q.Difficulty)">
             @q.Difficulty
         </MudChip>
         @if (q.IsMultipleChoice)
@@ -226,7 +92,7 @@ else
     @* --- Per-question countdown bar (exam mode) --- *@
     @if (ExamMode && !answered)
     {
-        <MudProgressLinear Value="@(questionTimeLeft / 20.0 * 100)"
+        <MudProgressLinear Value="@(questionTimeLeft / EtgThemes.QuestionSeconds * 100)"
                            Color="@(questionTimeLeft <= 5 ? Color.Error : questionTimeLeft <= 10 ? Color.Warning : Color.Primary)"
                            Size="Size.Small" Class="mb-3" Style="border-radius:8px; height:6px;" />
     }
@@ -290,12 +156,11 @@ else
     private HashSet<int> selectedIndices = new();
     private bool answered;
     private bool showResults;
-    private bool showReview;
     private int correctCount;
     private List<QuestionResult> questionResults = new();
     private DateTime startTime;
     private DateTime endTime;
-    private double questionTimeLeft = 20;
+    private double questionTimeLeft = EtgThemes.QuestionSeconds;
     private DateTime questionStartTime;
     private System.Threading.Timer? timer;
 
@@ -311,13 +176,8 @@ else
     public string? TermesParam { get; set; }
     private List<string> SelectedTermes => TermesParam?.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList() ?? new();
 
-    // Exam mode constants (matching real ETG)
-    private const int ExamQuestionCount = 40;
-    private const int ExamTotalMinutes = 30;
-    private const double ExamQuestionSeconds = 20;
-
     private TimeSpan globalTimeLeft => ExamMode
-        ? TimeSpan.FromMinutes(ExamTotalMinutes) - (DateTime.Now - startTime)
+        ? TimeSpan.FromMinutes(EtgThemes.ExamMinutes) - (DateTime.Now - startTime)
         : TimeSpan.Zero;
     private bool GlobalTimeIsUp => ExamMode && globalTimeLeft <= TimeSpan.Zero;
     private bool QuestionTimeIsUp => ExamMode && questionTimeLeft <= 0 && !answered;
@@ -326,45 +186,57 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        questions = await LoadQuestionsAsync();
+        ResetQuizState();
+        StartTimer();
+    }
+
+    /// <summary>根据 URL 参数选择考试 / 术语 / 普通随机组卷。</summary>
+    private async Task<List<Question>> LoadQuestionsAsync()
+    {
         if (ExamMode)
         {
-            Count = ExamQuestionCount;
-            questions = await QuestionService.GetExamQuizAsync(Vehicle);
+            Count = EtgThemes.TotalQuestions;
+            return await QuestionService.GetExamQuizAsync(Vehicle);
         }
-        else if (SelectedTermes.Count > 0)
-        {
-            Count = Math.Clamp(Count, 1, 80);
-            questions = await QuestionService.GetMultiTermeQuizAsync(Count, SelectedTermes, Vehicle);
-        }
-        else
-        {
-            Count = Math.Clamp(Count, 1, 80);
-            questions = await QuestionService.GetRandomQuizAsync(Count, Category, Vehicle);
-        }
+
+        Count = Math.Clamp(Count, 1, 80);
+        return SelectedTermes.Count > 0
+            ? await QuestionService.GetMultiTermeQuizAsync(Count, SelectedTermes, Vehicle)
+            : await QuestionService.GetRandomQuizAsync(Count, Category, Vehicle);
+    }
+
+    private void ResetQuizState()
+    {
+        currentIndex = 0;
+        answered = false;
+        showResults = false;
+        selectedIndices = new();
+        correctCount = 0;
+        questionResults = new();
         startTime = DateTime.Now;
         questionStartTime = DateTime.Now;
-        questionTimeLeft = ExamQuestionSeconds;
+        questionTimeLeft = EtgThemes.QuestionSeconds;
+    }
 
+    /// <summary>
+    /// 启动 250ms 心跳计时器：考试模式下驱动每题 20 秒倒计时、
+    /// 超时自动提交（HandleTimeUp）与整卷 30 分钟到时强制交卷（ForceEndQuiz）。
+    /// </summary>
+    private void StartTimer()
+    {
+        timer?.Dispose();
         timer = new System.Threading.Timer(_ =>
         {
-            InvokeAsync(() =>
+            _ = InvokeAsync(() =>
             {
                 if (ExamMode && !answered && !showResults)
                 {
-                    // Update per-question countdown
                     var elapsed = (DateTime.Now - questionStartTime).TotalSeconds;
-                    questionTimeLeft = Math.Max(0, ExamQuestionSeconds - elapsed);
+                    questionTimeLeft = Math.Max(0, EtgThemes.QuestionSeconds - elapsed);
 
-                    if (GlobalTimeIsUp)
-                    {
-                        ForceEndQuiz();
-                        return;
-                    }
-                    if (QuestionTimeIsUp)
-                    {
-                        HandleTimeUp();
-                        return;
-                    }
+                    if (GlobalTimeIsUp) ForceEndQuiz();
+                    else if (QuestionTimeIsUp) HandleTimeUp();
                 }
                 StateHasChanged();
             });
@@ -372,7 +244,7 @@ else
     }
 
     /// <summary>
-    /// Called when per-question 20s timer expires: auto-submit as wrong and advance.
+    /// 单题 20 秒倒计时归零：按答错自动提交并短暂展示后跳到下一题。
     /// </summary>
     private void HandleTimeUp()
     {
@@ -390,22 +262,24 @@ else
         // Auto-advance after a brief delay
         _ = Task.Delay(1500).ContinueWith(_ =>
         {
-            InvokeAsync(() =>
+            _ = InvokeAsync(async () =>
             {
-                if (!showResults) NextQuestion();
+                if (!showResults) await NextQuestion();
             });
         });
     }
 
+    /// <summary>整卷 30 分钟到时：剩余未答题一律记错并直接显示结果。</summary>
     private void ForceEndQuiz()
     {
         if (showResults) return;
         endTime = DateTime.Now;
         timer?.Dispose();
+
         // Mark remaining unanswered questions as wrong
         for (int i = currentIndex; i < questions.Count; i++)
         {
-            // Skip if already answered (HandleTimeUp case)
+            // Skip if already recorded (HandleTimeUp case)
             var alreadyRecorded = questionResults.Any(qr => qr.Question.Id == questions[i].Id && qr.UserAnswerIndices.Count == 0 && !qr.IsCorrect);
             if (!alreadyRecorded)
             {
@@ -418,10 +292,10 @@ else
             }
         }
         showResults = true;
-        _ = SaveQuizResult();
+        _ = SaveQuizResultAsync();
     }
 
-    private async Task SaveQuizResult()
+    private async Task SaveQuizResultAsync()
     {
         var result = new QuizResult
         {
@@ -468,7 +342,7 @@ else
         });
     }
 
-    private async void NextQuestion()
+    private async Task NextQuestion()
     {
         if (currentIndex < questions.Count - 1)
         {
@@ -476,48 +350,22 @@ else
             answered = false;
             selectedIndices = new();
             questionStartTime = DateTime.Now;
-            questionTimeLeft = ExamQuestionSeconds;
+            questionTimeLeft = EtgThemes.QuestionSeconds;
         }
         else
         {
             endTime = DateTime.Now;
             timer?.Dispose();
             showResults = true;
-            await SaveQuizResult();
+            await SaveQuizResultAsync();
         }
     }
 
-    private async void RestartQuiz()
+    private async Task RestartQuiz()
     {
-        questions = ExamMode
-            ? await QuestionService.GetExamQuizAsync(Vehicle)
-            : SelectedTermes.Count > 0
-                ? await QuestionService.GetMultiTermeQuizAsync(Count, SelectedTermes, Vehicle)
-                : await QuestionService.GetRandomQuizAsync(Count, Category, Vehicle);
-        currentIndex = 0;
-        answered = false;
-        showResults = false;
-        showReview = false;
-        selectedIndices = new();
-        correctCount = 0;
-        questionResults = new();
-        startTime = DateTime.Now;
-        questionStartTime = DateTime.Now;
-        questionTimeLeft = ExamQuestionSeconds;
-        timer = new System.Threading.Timer(_ =>
-        {
-            InvokeAsync(() =>
-            {
-                if (ExamMode && !answered && !showResults)
-                {
-                    var elapsed = (DateTime.Now - questionStartTime).TotalSeconds;
-                    questionTimeLeft = Math.Max(0, ExamQuestionSeconds - elapsed);
-                    if (GlobalTimeIsUp) ForceEndQuiz();
-                    else if (QuestionTimeIsUp) HandleTimeUp();
-                }
-                StateHasChanged();
-            });
-        }, null, 0, 250);
+        questions = await LoadQuestionsAsync();
+        ResetQuizState();
+        StartTimer();
     }
 
     private void GoHome() => Navigation.NavigateTo("/");
@@ -550,18 +398,6 @@ else
         _ => Color.Default
     };
 
-    private Color GetScoreColor() => ScorePercent >= 80 ? Color.Success : ScorePercent >= 50 ? Color.Warning : Color.Error;
-
-    private double ScorePercent => questions.Count > 0 ? (double)correctCount / questions.Count * 100 : 0;
-
-    private string GetResultMessage() => ScorePercent switch
-    {
-        >= 90 => "🎉 Excellent ! Vous êtes prêt pour l&apos;examen !",
-        >= 75 => "👍 Bon travail ! Encore un peu d&apos;effort !",
-        >= 50 => "😊 Pas mal, mais révisez encore !",
-        _ => "📚 Il faut réviser davantage. Courage !"
-    };
-
     private string FormatTimeDisplay()
     {
         if (ExamMode)
@@ -574,45 +410,6 @@ else
         var elapsed = DateTime.Now - startTime;
         return $"{(int)elapsed.TotalMinutes:D2}:{elapsed.Seconds:D2}";
     }
-
-    private string FormatDuration()
-    {
-        var d = endTime - startTime;
-        return $"{(int)d.TotalMinutes:D2}:{d.Seconds:D2}";
-    }
-
-    private string GetCategoryIcon(string category) => category switch
-    {
-        "Signalisation" => "🚦",
-        "Signalisation temporaire" => "🚧",
-        "Priorité" => "⚠️",
-        "Vitesse" => "⏱️",
-        "Alcool et Stupéfiants" => "🍷",
-        "Distractions et Fatigue" => "😴",
-        "Stationnement" => "🅿️",
-        "Éclairage" => "💡",
-        "Sécurité" => "🛡️",
-        "Croisement et Dépassement" => "↔️",
-        "Circulation interfile" => "🏍️",
-        "Environnement" => "🌿",
-        "Piétons et Cyclistes" => "🚶",
-        "Premiers Secours" => "🏥",
-        "Permis à Points" => "📝",
-        "Conditions Météo" => "🌧️",
-        "Conditions météo moto" => "🌧️",
-        "Tunnels et Autoroutes" => "🚇",
-        "Passages à niveau" => "🚂",
-        "Équipement" => "🪖",
-        "Maîtrise" => "🎯",
-        "Conduite" => "🏍️",
-        "Mécanique" => "🔧",
-        "Permis" => "📝",
-        "Passager" => "🧑‍🤝‍🧑",
-        "Chargement et bagages" => "📦",
-        "Assurance et documents" => "📄",
-        "Documents et Assurance" => "📄",
-        _ => "📋"
-    };
 
     public void Dispose() => timer?.Dispose();
 }

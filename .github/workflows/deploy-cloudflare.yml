@@ -32,10 +32,13 @@ jobs:
         run: dotnet workload install wasm-tools
 
       - name: Restore dependencies
-        run: dotnet restore ./CodeDeLaRoute.csproj
+        run: dotnet restore CodeDeLaRoute.sln
 
       - name: Build Blazor Project
-        run: dotnet build ./CodeDeLaRoute.csproj --configuration Release --no-restore
+        run: dotnet build CodeDeLaRoute.sln --configuration Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test ./CodeDeLaRoute.Tests/CodeDeLaRoute.Tests.csproj --configuration Release --no-restore
 
       - name: Publish Blazor Project
         run: dotnet publish ./CodeDeLaRoute.csproj -c Release -o publish --nologo
