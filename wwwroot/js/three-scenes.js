@@ -312,11 +312,14 @@ function attachOrbit(camera, canvas, def) {
 
 /* ---------- scenes ---------- */
 function sceneRoad(eng, options) {
-    const { scene, sun } = eng.scene;
+    const { scene } = eng.scene;
     const atm = options.atmosphere || 'day';
     const sky = atm === 'dusk' ? C.dusk : atm === 'night' ? C.night : atm === 'rain' ? C.rain : C.sky;
-    scene.background = new THREE.Color(sky);
-    scene.fog = new THREE.Fog(sky, 30, 160);
+    // skyScene installe fond + brouillard + lumière hémisphérique + soleil.
+    // (Oublier cet éclairage rendait les matériaux Standard quasi noirs → « animation trop sombre ».)
+    const sun = skyScene(scene, sky, 30, 160);
+    if (atm === 'dusk') { sun.intensity = 2.1; sun.color.set(new THREE.Color(0xffdca8)); }
+    else if (atm === 'night') { sun.intensity = 0.55; sun.color.set(new THREE.Color(0xa9bdff)); }
     ground(scene, atm === 'night' ? 0x27351f : C.grass);
     roadStrip(scene, 8, 300);
     dashedCenter(scene, 300);
