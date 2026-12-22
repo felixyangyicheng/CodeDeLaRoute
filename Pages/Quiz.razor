@@ -85,6 +85,29 @@ else
         }
     </div>
 
+    @* --- 3D scene simulation (three.js) --- *@
+    @if (scene is not null)
+    {
+        <MudPaper Class="pa-2 mb-3" Elevation="1" Style="border-radius:12px;">
+            <div class="d-flex align-center justify-space-between flex-wrap gap-2">
+                <MudText Typo="Typo.caption" Style="font-weight:700; color: var(--mud-palette-secondary);">
+                    🎬 Simulation 3D — @scene.Label
+                </MudText>
+                <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Secondary"
+                           OnClick="ToggleScene"
+                           StartIcon="@Icons.Material.Filled.Videocam">
+                    @(showScene ? "Masquer" : "Afficher la scène")
+                </MudButton>
+            </div>
+            @if (showScene)
+            {
+                <div class="mt-2">
+                    <Scene3D SceneType="@scene.Type" Options="scene.Options" Height="280px" />
+                </div>
+            }
+        </MudPaper>
+    }
+
     @* --- Progress bar --- *@
     <MudProgressLinear Value="@((double)(currentIndex + 1) / questions.Count * 100)" Color="Color.Primary"
                        Size="Size.Small" Class="mb-4" Style="border-radius:8px;" />
@@ -164,6 +187,10 @@ else
     private DateTime questionStartTime;
     private System.Threading.Timer? timer;
 
+    // 3D 场景可视化（three-scenes.js）
+    private SceneSpec? scene;
+    private bool showScene;
+
     [SupplyParameterFromQuery(Name = "count")]
     public int Count { get; set; } = 10;
     [SupplyParameterFromQuery(Name = "category")]
@@ -217,6 +244,18 @@ else
         startTime = DateTime.Now;
         questionStartTime = DateTime.Now;
         questionTimeLeft = EtgThemes.QuestionSeconds;
+        UpdateScene();
+    }
+
+    private void ToggleScene() => showScene = !showScene;
+
+    /// <summary>根据当前题目解析 3D 场景规格；换题时折叠面板。</summary>
+    private void UpdateScene()
+    {
+        scene = questions.Count > 0 && currentIndex < questions.Count
+            ? SceneResolver.Resolve(CurrentQuestion)
+            : null;
+        showScene = false;
     }
 
     /// <summary>
@@ -351,6 +390,7 @@ else
             selectedIndices = new();
             questionStartTime = DateTime.Now;
             questionTimeLeft = EtgThemes.QuestionSeconds;
+            UpdateScene();
         }
         else
         {

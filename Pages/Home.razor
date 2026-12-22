@@ -19,6 +19,11 @@
     </MudText>
 </div>
 
+<MudPaper Class="pa-0 mx-auto overflow-hidden" MaxWidth="720px" Elevation="4" Style="border-radius:20px; margin-bottom:8px;">
+    <Scene3D SceneType="road" Options="@heroOptions" Height="240px"
+             Hint="Avant-goût 3D de l'examen — glissez pour pivoter" />
+</MudPaper>
+
 <MudPaper Class="pa-6 mt-4 mx-auto" MaxWidth="550px" Elevation="3" Style="border-radius:16px;">
 
     <MudText Typo="Typo.subtitle2" Class="mb-2">🏍️ Type de véhicule</MudText>
@@ -92,6 +97,7 @@
     private string? selectedCategory;
     private int questionCount = 10;
     private string vehicle = "auto";
+    private readonly Dictionary<string, object?> heroOptions = new() { ["atmosphere"] = "dusk" };
 
     protected override async Task OnInitializedAsync()
     {

@@ -16,6 +16,7 @@ Application web progressive (PWA) d'entraînement au Code de la Route français,
 - **🏷️ 10 thèmes ETG officiels** — Mapping automatique des 28 catégories vers les 10 thèmes de l'examen réel (L, C, R, M, D, P, N, E, S, U)
 - **🔀 Variantes intelligentes** — Chaque question est déclinée en jusqu'à 5 variantes via 5 stratégies algorithmiques (permutation d'options, négation, substitution de distracteurs, inversion de rôle, perturbation numérique). Le pool effectif dépasse 1400 questions
 - **🖼️ Images contextuelles** — Panneaux de signalisation officiels (Wikimedia Commons, domaine public) et photos de situations réelles (Unsplash)
+- **🎬 Simulation 3D** — Scènes Three.js animées par thème (rond-point, carrefour, feux, passage piéton, vitesse, inter-files, pluie/nuit), caméra pilotable, panneau repliable dans le quiz + bannière d'accueil
 - **📊 Statistiques** — Historique détaillé, score moyen, progression par catégorie, meilleur score, temps total. Stockage local (localStorage)
 - **📱 PWA** — Installable sur mobile/desktop, fonctionnement hors-ligne, manifeste, service worker avec cache du shell applicatif et des données
 
@@ -30,6 +31,7 @@ Application web progressive (PWA) d'entraînement au Code de la Route français,
 | Stockage | localStorage (statistiques) |
 | Cache | Service Worker (PWA) |
 | Images | Wikimedia Commons + Unsplash |
+| 3D | Three.js r188 (auto-hébergé, MIT) — scènes procédurales animées |
 
 ## Lancement
 
@@ -105,6 +107,7 @@ Progressive Web App (PWA) for French driving theory test practice, covering both
 - **🏷️ 10 official ETG themes** — Auto-mapping of 28 categories to the 10 real exam themes (L, C, R, M, D, P, N, E, S, U)
 - **🔀 Smart Variants** — Up to 5 variants per question via algorithmic strategies (option shuffle, negation, distractor swap, role inversion, numeric perturbation). Effective pool exceeds 1400 questions
 - **🖼️ Contextual Images** — Official road signs (Wikimedia Commons) and real-world photos (Unsplash)
+- **🎬 3D Simulation** — Themed Three.js animated scenes (roundabout, intersection, traffic lights, crosswalk, speed limits, lane filtering, rain/night streets) with draggable camera, collapsible panel in quiz + animated home banner
 - **📊 Statistics** — Detailed history, average score, per-category progress, stored in localStorage
 - **📱 PWA** — Installable, offline-capable with service worker caching
 
@@ -135,6 +138,7 @@ dotnet run
 - **🏷️ 10 个官方 ETG 主题** — 28 个分类自动映射至真实考试的 10 个主题（L、C、R、M、D、P、N、E、S、U）
 - **🔀 智能变体** — 每道题通过 5 种算法策略（选项乱序、否定式改问、干扰项替换、角色互换、数值扰动）生成最多 5 道变体题，有效题库超过 1400 道
 - **🖼️ 情景图片** — 官方路标（Wikimedia Commons 公共领域）和真实场景照片（Unsplash）
+- **🎬 3D 场景模拟** — Three.js 程序化动画场景按主题匹配考题（环岛、路口、红绿灯、人行横道、限速、摩托车穿插、雨夜街景），可拖拽旋转视角；测验内置可折叠 3D 面板，首页含 3D 动画横幅
 - **📊 数据统计** — 详细历史记录、平均分、分类进度、最佳成绩，存储于 localStorage
 - **📱 PWA 支持** — 可安装到桌面/手机，离线可用，Service Worker 缓存
 
@@ -176,6 +180,15 @@ CodeDeLaRoute/
 
 ---
 ## 📝 Journal des modifications / Changelog / 改动日志
+
+### v2.4 — Simulation 3D des scènes d'examen (Three.js) (2026-12-22)
+
+- 🧊 **Three.js r188 auto-hébergé** (`wwwroot/lib/three/`, MIT) — fonctionne hors-ligne via le cache du Service Worker, aucune dépendance CDN au runtime
+- 🎬 **7 scènes procédurales animées** (`wwwroot/js/three-scenes.js`) : rue urbaine (pluie / nuit / crépuscule), panneaux de vitesse avec anneau pulsant sur la valeur correcte, carrefour prioritaire (STOP vs Cédez), rond-point avec entrée en cédez-le-passage, feux tricolores + piéton, passage piéton où le véhicule cède, inter-files moto entre deux files
+- 🧠 **Résolution automatique question → scène** (`Models/SceneResolver.cs`) : catégorie + termes du code + mots-clés + extraction de la limitation dans les options ; panneau repliable « 🎬 Simulation 3D » dans le quiz, scène d'accueil animée sur la page d'accueil
+- 🖱️ **Caméra interactive** : glisser pour orbiter (souris + tactile), faces de panneaux en billboarding vers la caméra
+- ♻️ **Cycle de vie WebGL propre** : import ES-module à la demande, `dispose()` complet (géométries, matériaux, textures, RAF, ResizeObserver), repli gracieux si WebGL indisponible
+- 🧪 **+13 tests** `SceneResolverTests` (59 au total) ; build 0 warning / 0 erreur
 
 ### v2.3 — .NET 11 stable + robustesse (2026-12-22) / 稳定版升级与加固
 

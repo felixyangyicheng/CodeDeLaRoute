@@ -1,0 +1,89 @@
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+@*
+    Three.js 场景查看器：动态 import ./js/three-scenes.js（模块含自托管 three r188），
+    在 canvas 上渲染与题目对应的 3D 驾考场景动画；组件销毁时释放 WebGL 资源。
+*@
+
+<div class="scene3d-wrap" style="height:@Height;">
+    @if (state == LoadState.Loading)
+    {
+        <div class="scene3d-loading">
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+            <MudText Typo="Typo.caption">Chargement de la scène 3D…</MudText>
+        </div>
+    }
+    else if (state == LoadState.Failed)
+    {
+        <div class="scene3d-loading">
+            <MudText Typo="Typo.body2" Color="Color.Secondary">🎬 Rendu 3D indisponible sur cet appareil</MudText>
+        </div>
+    }
+    <canvas id="@canvasId" class="scene3d-canvas" style="opacity:@(state == LoadState.Ready ? 1 : 0);"></canvas>
+    @if (state == LoadState.Ready)
+    {
+        <div class="scene3d-hint">🖱️ @Hint</div>
+    }
+</div>
+
+@code {
+    /// <summary>场景类型（见 three-scenes.js 注册表：road/speed/intersection/roundabout/trafficlight/pedestrian/interfile）</summary>
+    [Parameter, EditorRequired]
+    public string SceneType { get; set; } = "road";
+
+    /// <summary>场景参数（limit / sign / atmosphere…），可为 null</summary>
+    [Parameter]
+    public IReadOnlyDictionary<string, object?>? Options { get; set; }
+
+    /// <summary>容器高度 CSS 值</summary>
+    [Parameter]
+    public string Height { get; set; } = "300px";
+
+    /// <summary>右下角交互提示文案</summary>
+    [Parameter]
+    public string Hint { get; set; } = "Faites glisser pour pivoter la caméra";
+
+    private enum LoadState { Loading, Ready, Failed }
+    private LoadState state = LoadState.Loading;
+    private readonly string canvasId = "cdr3d-" + Guid.NewGuid().ToString("N");
+    private IJSObjectReference? module;
+    private int sceneId = -1;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        try
+        {
+            module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/three-scenes.js");
+            sceneId = await module.InvokeAsync<int>("create", canvasId, SceneType,
+                Options ?? new Dictionary<string, object?>());
+            state = sceneId >= 0 ? LoadState.Ready : LoadState.Failed;
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
+        {
+            // 无 WebGL、页面已断开或模块缺失：优雅降级
+            state = LoadState.Failed;
+        }
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (module is not null)
+        {
+            try
+            {
+                if (sceneId >= 0) await module.InvokeVoidAsync("dispose", sceneId);
+            }
+            catch (JSDisconnectedException) { }
+            catch (OperationCanceledException) { }
+
+            try { await module.DisposeAsync(); }
+            catch (JSDisconnectedException) { }
+            catch (OperationCanceledException) { }
+        }
+    }
+}
