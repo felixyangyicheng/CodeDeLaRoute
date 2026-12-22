@@ -50,7 +50,9 @@
     <!-- Register service worker -->
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('service-worker.js', { scope: '/' })
+            // scope './' : résout « / » sur domaine racine (Cloudflare) ET « /CodeDeLaRoute/ »
+            // en chemin de projet (GitHub Pages) — « scope: '/' » échouait en SecurityError sur GH Pages.
+            navigator.serviceWorker.register('service-worker.js', { scope: './' })
                 .then(registration => {
                     console.log('[PWA] Service worker registered:', registration.scope);
                 })
@@ -58,6 +60,27 @@
                     console.error('[PWA] Service worker registration failed:', error);
                 });
         }
+    </script>
+
+    <script>
+        // Watchdog de démarrage : si l'écran « Chargement... » est toujours affiché après 15 s
+        // (HTML/empreintes périmés venus d'un cache ancien → ressources 404), recharger une fois
+        // en contournant le cache HTTP grâce à un paramètre anti-cache.
+        (function () {
+            var KEY = 'cdr-boot-reload-ts';
+            setTimeout(function () {
+                try {
+                    var app = document.getElementById('app');
+                    if (!app || !app.querySelector('.loading-spinner')) return; // Blazor a démarré
+                    var last = Number(sessionStorage.getItem(KEY) || 0);
+                    if (Date.now() - last < 60000) return; // déjà rechargé récemment : ne pas boucler
+                    sessionStorage.setItem(KEY, String(Date.now()));
+                    var url = new URL(window.location.href);
+                    url.searchParams.set('cb', Date.now().toString(36));
+                    window.location.replace(url.toString());
+                } catch (e) { /* sessionStorage indisponible (mode privé) : ne rien faire */ }
+            }, 15000);
+        })();
     </script>
 </body>
 
