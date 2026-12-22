@@ -45,29 +45,48 @@
     [Parameter]
     public string Hint { get; set; } = "Faites glisser pour pivoter la caméra";
 
+    /// <summary>答题结果反馈："correct" 绿色光环 / "wrong" 红色警示 / null 无</summary>
+    [Parameter]
+    public string? Outcome { get; set; }
+
     private enum LoadState { Loading, Ready, Failed }
     private LoadState state = LoadState.Loading;
     private readonly string canvasId = "cdr3d-" + Guid.NewGuid().ToString("N");
     private IJSObjectReference? module;
     private int sceneId = -1;
+    private string? appliedOutcome;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender) return;
-
-        try
+        if (firstRender)
         {
-            module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/three-scenes.js");
-            sceneId = await module.InvokeAsync<int>("create", canvasId, SceneType,
-                Options ?? new Dictionary<string, object?>());
-            state = sceneId >= 0 ? LoadState.Ready : LoadState.Failed;
+            try
+            {
+                module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/three-scenes.js");
+                sceneId = await module.InvokeAsync<int>("create", canvasId, SceneType,
+                    Options ?? new Dictionary<string, object?>());
+                state = sceneId >= 0 ? LoadState.Ready : LoadState.Failed;
+            }
+            catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
+            {
+                // 无 WebGL、页面已断开或模块缺失：优雅降级
+                state = LoadState.Failed;
+            }
+            StateHasChanged();
         }
-        catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
+        else if (state == LoadState.Ready && module is not null && Outcome != appliedOutcome)
         {
-            // 无 WebGL、页面已断开或模块缺失：优雅降级
-            state = LoadState.Failed;
+            // 答题结果变化 → 更新 3D 场景中的反馈光罩
+            try
+            {
+                await module.InvokeVoidAsync("setOutcome", sceneId, Outcome ?? "none");
+                appliedOutcome = Outcome;
+            }
+            catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
+            {
+                // 引擎尚未就绪或已断开：忽略
+            }
         }
-        StateHasChanged();
     }
 
     public async ValueTask DisposeAsync()

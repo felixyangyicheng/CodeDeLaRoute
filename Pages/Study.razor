@@ -39,7 +39,7 @@
         <MudChip Value="@((string?)null)" Text="🎲 Toutes" Default="true" />
         @foreach (var cat in categories)
         {
-            <MudChip Value="@cat" Text="@($"{GetCategoryIcon(cat)} {cat}")" />
+            <MudChip Value="@cat" Text="@($"{CategoryIcons.Get(cat)} {cat}")" />
         }
     </MudChipSet>
 
@@ -98,7 +98,7 @@ else
         @* --- En-tête question --- *@
         <div class="d-flex align-center gap-2 mb-4">
             <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">
-                @GetCategoryIcon(q.Category) @q.Category
+                @CategoryIcons.Get(q.Category) @q.Category
             </MudChip>
             <MudChip T="string" Size="Size.Small" Variant="Variant.Filled" Color="@diffColor">
                 @(q.IsMultipleChoice ? " Choix multiple" : " Choix unique")
@@ -118,6 +118,29 @@ else
         {
             <MudImage Src="@q.ImageUrl" Elevation="2" Class="mb-4"
                       Style="max-width:100%; border-radius:12px;" />
+        }
+
+        @* --- Simulation 3D de la scène (three.js) --- *@
+        @if (Spec is not null)
+        {
+            <MudPaper Class="pa-2 mb-4" Elevation="1" Style="border-radius:12px;">
+                <div class="d-flex align-center justify-space-between flex-wrap gap-2">
+                    <MudText Typo="Typo.caption" Style="font-weight:700; color: var(--mud-palette-secondary);">
+                        🎬 Simulation 3D — @Spec.Label
+                    </MudText>
+                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Secondary"
+                               OnClick="() => showScene = !showScene"
+                               StartIcon="@Icons.Material.Filled.Videocam">
+                        @(showScene ? "Masquer" : "Afficher la scène")
+                    </MudButton>
+                </div>
+                @if (showScene)
+                {
+                    <div class="mt-2">
+                        <Scene3D @key="q.Id" SceneType="@Spec.Type" Options="@Spec.Options" Height="260px" />
+                    </div>
+                }
+            </MudPaper>
         }
 
         @* --- Options --- *@
@@ -176,6 +199,13 @@ else
     private DifficultyLevel? selectedDifficulty;
     private int currentIndex;
     private string vehicle = "auto";
+    private bool showScene;
+
+    /// <summary>当前题目的 3D 场景规格（无匹配场景时为 null）。</summary>
+    private SceneSpec? Spec =>
+        filteredQuestions.Count > 0 && currentIndex < filteredQuestions.Count
+            ? SceneResolver.Resolve(filteredQuestions[currentIndex])
+            : null;
 
     protected override async Task OnInitializedAsync()
     {
@@ -230,38 +260,4 @@ else
         filteredQuestions = filteredQuestions.OrderBy(_ => rng.NextInteger<int>()).ToList();
         currentIndex = 0;
     }
-
-    private string GetCategoryIcon(string category) => category switch
-    {
-        "Signalisation" => "🚦",
-        "Signalisation temporaire" => "🚧",
-        "Priorité" => "⚠️",
-        "Vitesse" => "⏱️",
-        "Alcool et Stupéfiants" => "🍷",
-        "Distractions et Fatigue" => "😴",
-        "Stationnement" => "🅿️",
-        "Éclairage" => "💡",
-        "Sécurité" => "🛡️",
-        "Croisement et Dépassement" => "↔️",
-        "Circulation interfile" => "🏍️",
-        "Environnement" => "🌿",
-        "Piétons et Cyclistes" => "🚶",
-        "Premiers Secours" => "🏥",
-        "Permis à Points" => "📝",
-        "Conditions Météo" => "🌧️",
-        "Conditions météo moto" => "🌧️",
-        "Tunnels et Autoroutes" => "🚇",
-        "Passages à niveau" => "🚂",
-        "Équipement" => "🪖",
-        "Maîtrise" => "🎯",
-        "Conduite" => "🏍️",
-        "Mécanique" => "🔧",
-        "Permis" => "📝",
-        "Passager" => "🧑‍🤝‍🧑",
-        "Chargement et bagages" => "📦",
-        "Assurance et documents" => "📄",
-        "Documents et Assurance" => "📄",
-        "Toutes" => "🎲",
-        _ => "📋"
-    };
 }

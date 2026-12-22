@@ -181,6 +181,12 @@ CodeDeLaRoute/
 ---
 ## 📝 Journal des modifications / Changelog / 改动日志
 
+### v2.4.1 — Feedback 3D & Mode Étude (2026-12-22)
+
+- ✅ **Retour de réponse en 3D** : à la validation d'une réponse, un dôme pulsant survole le véhicule sujet de la scène — 🟢 vert = correct, 🔴 rouge = faute (`setOutcome()` JS + paramètre `Outcome` du composant `Scene3D`)
+- 📖 **Mode Étude enrichi** : panneau « 🎬 Simulation 3D » repliable sur chaque question ayant une scène (remontage automatique par `@key` à la navigation)
+- 🧹 4ᵉ copie de `GetCategoryIcon` supprimée (Study.razor → `CategoryIcons.Get`)
+
 ### v2.4 — Simulation 3D des scènes d'examen (Three.js) (2026-12-22)
 
 - 🧊 **Three.js r188 auto-hébergé** (`wwwroot/lib/three/`, MIT) — fonctionne hors-ligne via le cache du Service Worker, aucune dépendance CDN au runtime

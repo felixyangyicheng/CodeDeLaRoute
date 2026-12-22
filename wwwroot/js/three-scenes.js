@@ -326,6 +326,7 @@ function sceneRoad(eng, options) {
     else sign(scene, 'manditory', -6, 26);
     const car = makeCar(C.car[0]); scene.add(car);
     const other = makeCar(C.car[1]); other.rotation.y = Math.PI; other.position.set(2, 0, -60); scene.add(other);
+    eng.focus = car;
     let rain = null;
     if (atm === 'rain') {
         const n = 900, pos = new Float32Array(n * 3);
@@ -370,6 +371,7 @@ function sceneSpeed(eng, options) {
     scene.add(glow);
     const hi = signs.find(s => Number(options.limit) === s.userData.speedValue) || null;
     const car = makeCar(C.car[3]); scene.add(car);
+    eng.focus = car;
     let t = 0;
     eng.tick = dt => {
         t += dt;
@@ -393,6 +395,7 @@ function sceneIntersection(eng, options) {
     const ourSign = sign(scene, kind, 4.6, 6);
     const carUs = makeCar(C.car[0]); carUs.position.set(-1.7, 0, -60); scene.add(carUs);
     const carCross = makeCar(C.car[1]); carCross.rotation.y = -Math.PI / 2; carCross.position.set(60, 0, 1.7); scene.add(carCross);
+    eng.focus = carUs;
     let t = 0;
     const LEN = 14;                                  // distance d'arrêt
     eng.tick = dt => {
@@ -432,6 +435,7 @@ function sceneRoundabout(eng) {
     sign(scene, 'yield', 4.8, -(R + 6));
     const cars = [0, 1, 2].map(i => { const c = makeCar(C.car[i + 1]); scene.add(c); return c; });
     const us = makeCar(C.car[0]); scene.add(us);
+    eng.focus = us;
     let t = 0;
     const ringPos = (car, a, radius) => {
         car.position.set(Math.sin(a) * radius, 0, Math.cos(a) * radius);
@@ -469,6 +473,7 @@ function sceneTrafficLight(eng) {
     const tl2 = trafficLight(scene, -6, -4); tl2.rotation.y = Math.PI;
     const car = makeCar(C.car[2]); scene.add(car);
     const walker = makeWalker(); scene.add(walker);
+    eng.focus = car;
     let t = 0;
     const st = { carZ: -60 };
     eng.tick = dt => {
@@ -503,6 +508,7 @@ function scenePedestrian(eng) {
     sign(scene, 'pedestrian', 5.6, -10);
     const car = makeCar(C.car[4]); scene.add(car);
     const walker = makeWalker(); scene.add(walker);
+    eng.focus = car;
     let t = 0;
     eng.tick = dt => {
         t += dt;
@@ -539,6 +545,7 @@ function sceneInterfile(eng) {
         const b = makeCar(C.car[(i + 2) % C.car.length]); b.position.set(4.4, 0, -84 + i * 18); scene.add(b); carsR.push(b);
     }
     const moto = makeMoto(); scene.add(moto);
+    eng.focus = moto;
     let t = 0;
     eng.tick = dt => {
         t += dt;
@@ -615,6 +622,42 @@ export function create(canvasId, type, options = {}) {
     const id = nextId++;
     registry.set(id, eng);
     return id;
+}
+
+/**
+ * Retour de réponse : dôme pulsant au-dessus du véhicule "sujet" de la scène.
+ * outcome = 'correct' (vert) | 'wrong' (rouge) | 'none' (masque)
+ */
+export function setOutcome(id, outcome) {
+    const eng = registry.get(id);
+    if (!eng) return;
+    if (!outcome || outcome === 'none') { eng.outcome = null; if (eng.dome) eng.dome.visible = false; return; }
+    if (!eng.dome) {
+        const dome = new THREE.Mesh(
+            new THREE.SphereGeometry(1.9, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+            new THREE.MeshBasicMaterial({ color: 0x00c853, transparent: true, opacity: 0.45, depthWrite: false }));
+        dome.visible = false;
+        eng.scene.scene.add(dome);
+        eng.dome = dome;
+        const baseTick = eng.tick;
+        eng.tick = dt => {
+            if (baseTick) baseTick(dt);
+            const d = eng.dome;
+            if (eng.outcome && eng.focus) {
+                eng.outcomeT += dt;
+                d.visible = true;
+                d.position.set(eng.focus.position.x, 0.05, eng.focus.position.z);
+                const pulse = 1 + 0.10 * Math.sin(eng.outcomeT * 6);
+                d.scale.setScalar(pulse);
+                d.material.opacity = 0.32 + 0.18 * Math.sin(eng.outcomeT * 6);
+            } else {
+                d.visible = false;
+            }
+        };
+    }
+    eng.outcome = outcome;
+    eng.outcomeT = 0;
+    eng.dome.material.color.set(new THREE.Color(outcome === 'wrong' ? 0xff3b30 : 0x00c853));
 }
 
 export function dispose(id) {
