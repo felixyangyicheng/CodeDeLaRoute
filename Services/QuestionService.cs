@@ -65,25 +65,37 @@ public class QuestionService
 
         // 两份题库并行下载（此前串行两次 HTTP 往返，冷启动首屏多等一个 RTT）
         var baseTask = _http.GetFromJsonAsync<List<Question>>(baseFile, JsonOptions);
-        var suppTask = _http.GetFromJsonAsync<List<Question>>(suppFile, JsonOptions);
-        // 预观察补充题的失败：基础题先抛时避免 UnobservedTaskException
-        _ = suppTask.ContinueWith(static t => _ = t.Exception,
-            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously);
+        var suppTask = GetSupplementAsync(suppFile);
 
         var questions = await baseTask ?? new List<Question>();
-        try
-        {
-            var supplement = await suppTask;
-            if (supplement != null)
-                questions.AddRange(supplement);
-        }
-        catch
-        {
-            // 补充题库文件可能不存在，忽略即可
-        }
+        var supplement = await suppTask;
+        if (supplement != null)
+            questions.AddRange(supplement);
 
         _cache[vehicle] = questions;
         return questions;
+    }
+
+    /// <summary>
+    /// 补充题库可选：仅 404 静默跳过；其它失败（5xx/网络/JSON 损坏）记录一次控制台
+    /// 警告后降级为主题库继续运行 —— 此前 catch-all 会把网络故障伪装成“文件不存在”，
+    /// 用户少了 80 道题却毫无线索。
+    /// </summary>
+    private async Task<List<Question>?> GetSupplementAsync(string file)
+    {
+        try
+        {
+            using var resp = await _http.GetAsync(file);
+            if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
+                return null;
+            resp.EnsureSuccessStatusCode();
+            return await resp.Content.ReadFromJsonAsync<List<Question>>(JsonOptions);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            Console.WriteLine($"[QuestionService] supplément de questions indisponible ({file}) : {ex.Message}");
+            return null;
+        }
     }
 
     /// <summary>
