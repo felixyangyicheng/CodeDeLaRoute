@@ -1,7 +1,13 @@
-# build + test + deploy — GitHub Pages via gh-pages branch (legacy source).
-# 注意：本仓库的 Pages 源是 gh-pages 分支（非 GitHub Actions），因此不再使用
-# environment: github-pages + actions/deploy-pages（会被环境保护规则拒绝）。
-name: build and test and deploy
+# build + test + deploy — un workflow, un build, deux déploiements.
+# Fusionne l'ancien dotnet.yml (GitHub Pages) et deploy-cloudflare.yml : les deux
+# reconstruisaient intégralement la WASM (wasm-tools + restore + build + test + publish
+# ×2 → ~2× le temps CI). Désormais : job build-test-publish unique → artefact « publish/ »
+# → jobs deploy GitHub Pages (base /CodeDeLaRoute/, branche gh-pages) et
+# Cloudflare Pages (base /, branche cloudflare-pages) en parallèle.
+#
+# Note Pages : la source Pages du repo est la branche gh-pages (legacy), donc push direct
+# de la branche — pas environment: github-pages/deploy-pages (rejeté par les règles de protection).
+name: build test and deploy (pages + cloudflare)
 
 on:
   push:
@@ -21,11 +27,11 @@ permissions:
   contents: write
 
 concurrency:
-  group: gh-pages
+  group: pages-cloudflare-deploy
   cancel-in-progress: false
 
 jobs:
-  build-test-deploy-blazor:
+  build-test-publish:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -68,15 +74,13 @@ jobs:
       - name: Publish Blazor Project
         run: dotnet publish ./CodeDeLaRoute.csproj -c Release -o publish --nologo
 
-      - name: Fix publish output for GitHub Pages
+      - name: Fix publish output (nested wwwroot + boot loader fingerprint)
         run: |
-          # Blazor GHPages=true may create nested wwwroot/wwwroot/
           if [ -d ./publish/wwwroot/wwwroot ]; then
             cp -r ./publish/wwwroot/wwwroot/* ./publish/wwwroot/ 2>/dev/null || true
             rm -rf ./publish/wwwroot/wwwroot
             echo "Merged nested wwwroot/ to parent"
           fi
-          # Replace #[.{fingerprint}] placeholder with actual boot loader filename
           BOOT_JS=$(find ./publish/wwwroot/_framework -maxdepth 1 -name 'blazor.webassembly*.js' ! -name '*.br' ! -name '*.gz' 2>/dev/null | head -1)
           if [ -n "$BOOT_JS" ]; then
             BOOT_NAME=$(basename "$BOOT_JS")
@@ -86,24 +90,40 @@ jobs:
             echo "WARNING: blazor.webassembly JS not found"
           fi
 
+      - name: Upload publish artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blazor-publish
+          path: publish/wwwroot
+          retention-days: 5
+
+  deploy-github-pages:
+    needs: build-test-publish
+    if: ${{ github.actor != 'dependabot[bot]' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: blazor-publish
+          path: publish-wwwroot
+
       - name: Rewrite base href for project pages
         uses: SteveSandersonMS/ghaction-rewrite-base-href@v1.1.0
         with:
-          html_path: ./publish/wwwroot/index.html
+          html_path: publish-wwwroot/index.html
           base_href: /CodeDeLaRoute/
 
       - name: touch 404.html & .nojekyll
         run: |
-          touch ./publish/wwwroot/.nojekyll
+          touch publish-wwwroot/.nojekyll
           # 404 兜底 SPA 路由；此时 base href 已重写为 /CodeDeLaRoute/
-          cp ./publish/wwwroot/index.html ./publish/wwwroot/404.html
-          echo "Dernière modification: $(date +"%Y-%m-%dT%I:%M:%pZ")" > ./publish/wwwroot/README.md
+          cp publish-wwwroot/index.html publish-wwwroot/404.html
+          echo "Dernière modification: $(date +"%Y-%m-%dT%I:%M:%pZ")" > publish-wwwroot/README.md
 
       - name: Deploy to gh-pages branch
-        if: ${{ github.actor != 'dependabot[bot]' && github.event_name != 'pull_request' }}
         run: |
-          cp -r publish/wwwroot /tmp/gh-output
-          cd /tmp/gh-output
+          cd publish-wwwroot
           git init
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -111,3 +131,25 @@ jobs:
           git add .
           git commit -m "build: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+
+  deploy-cloudflare:
+    needs: build-test-publish
+    if: ${{ github.actor != 'dependabot[bot]' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: blazor-publish
+          path: publish-wwwroot
+
+      - name: Deploy to cloudflare-pages branch
+        run: |
+          cd publish-wwwroot
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b cloudflare-pages
+          git add .
+          git commit -m "build: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" cloudflare-pages
