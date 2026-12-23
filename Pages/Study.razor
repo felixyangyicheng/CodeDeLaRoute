@@ -3,6 +3,7 @@
 @using CodeDeLaRoute.Services
 @inject QuestionService QuestionService
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 <PageTitle>Mode Étude - Code de la Route</PageTitle>
 
@@ -275,7 +276,20 @@ else
 
     private void NextQuestion()
     {
-        if (currentIndex < filteredQuestions.Count - 1) currentIndex++;
+        if (currentIndex < filteredQuestions.Count - 1)
+        {
+            currentIndex++;
+            _ = PreloadNextImageAsync();
+        }
+    }
+
+    /// <summary>预取即将显示的题图（本地文件），翻页不空等图片。</summary>
+    private async ValueTask PreloadNextImageAsync()
+    {
+        var next = currentIndex + 1 < filteredQuestions.Count ? filteredQuestions[currentIndex + 1].ImageUrl : null;
+        if (string.IsNullOrEmpty(next)) return;
+        try { await JS.InvokeVoidAsync("__cdrPreloadImage", next); }
+        catch (Exception ex) when (ex is JSDisconnectedException or InvalidOperationException or OperationCanceledException) { }
     }
 
     private void ShuffleQuestions()

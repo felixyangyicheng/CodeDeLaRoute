@@ -89,6 +89,23 @@
     </script>
 
     <script>
+        // Préchargement de l'image de la question suivante : appelée par Quiz/Study via
+        // interop après chaque réponse → l'image (déjà locale, cf. wwwroot/img) arrive
+        // pendant que l'utilisateur lit l'explication, plus de trou visuel au changement.
+        window.__cdrPreloadImage = function (url) {
+            try {
+                if (!url || url.indexOf('data:') === 0) return;
+                var old = document.querySelector('link[data-cdr-preload]');
+                if (old) old.parentNode.removeChild(old);
+                var l = document.createElement('link');
+                l.rel = 'preload'; l.as = 'image'; l.href = url;
+                l.setAttribute('data-cdr-preload', '1');
+                document.head.appendChild(l);
+            } catch (e) { /* head indisponible */ }
+        };
+    </script>
+
+    <script>
         // Watchdog de démarrage : si l'écran « Chargement... » est toujours affiché après 15 s
         // (HTML/empreintes périmés venus d'un cache ancien → ressources 404), recharger une fois
         // en contournant le cache HTTP grâce à un paramètre anti-cache.
