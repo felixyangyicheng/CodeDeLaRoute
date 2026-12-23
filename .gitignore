@@ -407,3 +407,6 @@ FodyWeavers.xsd
 ### Reasonix (local tool config/session data) ###
 .reasonix/
 reasonix.toml
+
+# CodeGraph local index (regenerate with ""codegraph init"")
+.codegraph/

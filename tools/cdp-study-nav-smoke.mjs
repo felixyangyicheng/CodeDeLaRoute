@@ -1,4 +1,4 @@
-﻿// tools/cdp-study-nav-smoke.mjs â€” å¤çŽ°: exam æ¨¡å¼è¿›è¡Œä¸­å¯¼èˆªåˆ° /study æ˜¯å¦å¡æ­» (CDP over raw WebSocket)
+// tools/cdp-study-nav-smoke.mjs — 复现: exam 模式进行中导航到 /study 是否卡死 (CDP over raw WebSocket)
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,6 +7,8 @@ import { join } from 'node:path';
 const EDGE = process.env.EDGE || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const START = process.argv[2] || 'https://felixyangyicheng.github.io/CodeDeLaRoute/quiz?exam=true&vehicle=auto';
 const NAV = process.argv[3] || 'study';
+// 导航目标的成功标记（可第 4 参覆盖）；此前硬编码 'Mode Étude'，NAV 为其它页面时必误报 FREEZE
+const MARKER = process.argv[4] || ({ study: 'Mode Étude', statistics: 'Mes Statistiques', termes: 'Exercices par termes', home: 'Type de véhicule' }[NAV] || 'Mode Étude');
 const PORT = 9223;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const prof = mkdtempSync(join(tmpdir(), 'cdr-cdp-'));
@@ -56,7 +58,7 @@ const evaluate = async expr => {
 
 await cmd('Runtime.enable'); await cmd('Page.enable');
 
-// 1. ç­‰å¾…è€ƒè¯•æ¨¡å¼æ¸²æŸ“å‡º "Question"
+// 1. 等待考试模式渲染出 "Question"
 let quizReady = false;
 for (let i = 0; i < 40; i++) {
   const r = await evaluate(`/document.body.innerText.includes('Question')/.test(document.body.innerText) && !/Chargement/.test(document.querySelector('#app')?.className||'') ? document.body.innerText.slice(0,60) : null`);
@@ -66,7 +68,7 @@ for (let i = 0; i < 40; i++) {
 }
 if (!quizReady) { console.log('[fail] quiz never rendered'); }
 
-// 2. æ¨¡æ‹Ÿç­”é¢˜ä¸¤æ¬¡ï¼ˆç‚¹ç¬¬ä¸€ä¸ªé€‰é¡¹æŒ‰é’®ï¼‰ï¼Œä¿æŒ"è€ƒè¯•ä¸­"çŠ¶æ€
+// 2. 模拟答题两次（点第一个选项按钮），保持"考试中"状态
 for (let n = 0; n < 2; n++) {
   const c = await evaluate(`(()=>{const b=[...document.querySelectorAll('.mud-button-root')].filter(x=>/^[A-D]/.test(x.innerText.trim()));if(b.length){b[0].click();return 'clicked '+b[0].innerText.slice(0,1);}return 'no options';})()`);
   console.log(`[answer ${n}]`, c.value ?? c);
@@ -75,23 +77,23 @@ for (let n = 0; n < 2; n++) {
 const mid = await evaluate(`document.body.innerText.slice(0,80).replace(/\\n/g,' | ')`);
 console.log('[mid-state]', mid.blocked ? 'MAIN THREAD BLOCKED' : mid.value);
 
-// 3. SPA å¯¼èˆªåˆ° studyï¼šç‚¹å‡» NavMenu çš„ <a href="study">
+// 3. SPA 导航到 study：点击 NavMenu 的 <a href="study">
 const nav = await evaluate(`(()=>{const a=[...document.querySelectorAll('a')].find(a=>(a.getAttribute('href')||'').replace(/\\/$/,'').endsWith('${NAV}'));if(a){a.click();return 'clicked '+a.getAttribute('href');}return 'ANCHOR NOT FOUND: '+[...document.querySelectorAll('a')].map(x=>x.getAttribute('href')).join(',');})()`);
 console.log('[nav]', nav.blocked ? 'BLOCKED during click!' : nav.value);
 
-// 4. è§‚å¯Ÿ study æ˜¯å¦åœ¨ 6 ç§’å†…å‡ºçŽ°ï¼ˆevaluate è¶…æ—¶ = ä¸»çº¿ç¨‹å¡æ­»ï¼‰
+// 4. 观察 study 是否在 6 秒内出现（evaluate 超时 = 主线程卡死）
 let outcome = 'TIMEOUT/FREEZE';
 for (let i = 0; i < 12; i++) {
   await sleep(500);
-  const r = await evaluate(`document.body.innerText.includes('Mode Ã‰tude') ? 'STUDY OK: '+document.body.innerText.slice(0,80).replace(/\\n/g,' | ') : 'not-yet: '+document.body.innerText.slice(0,60).replace(/\\n/g,' | ')`);
+  const r = await evaluate(`document.body.innerText.includes(${JSON.stringify(MARKER)}) ? 'NAV OK: '+document.body.innerText.slice(0,80).replace(/\\n/g,' | ') : 'not-yet: '+document.body.innerText.slice(0,60).replace(/\\n/g,' | ')`);
   if (r.blocked) { console.log(`[t+${(i+1)*0.5}s] evaluate BLOCKED (main thread busy)`); continue; }
-  if (r.value && r.value.startsWith('STUDY OK')) { outcome = r.value; break; }
+  if (r.value && r.value.startsWith('NAV OK')) { outcome = r.value; break; }
   console.log(`[t+${(i+1)*0.5}s]`, r.value);
 }
 console.log('\n===== RESULT:', outcome);
 const crit = consoleErrs.filter(e => String(e).includes('crit:') || String(e).includes('Unhandled'));
 console.log('===== render-critical errors:', crit.length);
-const studyState = await evaluate(`(()=>{const t=document.body.innerText;return JSON.stringify({etude:t.includes('Mode Ã‰tude'),opt:/Bonne rÃ©ponse|Choix (unique|multiple)/.test(t),errBar:!!document.querySelector('#blazor-error-ui')&&getComputedStyle(document.querySelector('#blazor-error-ui')).display!=='none',q:/Question\\s*\\d+|Question/.test(t)})})()`);
+const studyState = await evaluate(`(()=>{const t=document.body.innerText;return JSON.stringify({marker:t.includes(${JSON.stringify(MARKER)}),opt:/Bonne réponse|Choix (unique|multiple)/.test(t),errBar:!!document.querySelector('#blazor-error-ui')&&getComputedStyle(document.querySelector('#blazor-error-ui')).display!=='none',q:/Question\\s*\\d+|Question/.test(t)})})()`);
 console.log('===== study state:', studyState.value ?? studyState);
 console.log('===== exceptions:', exceptions.length);
 exceptions.slice(0, 5).forEach(e => console.log('  EXC:', String(e).slice(0, 400)));
