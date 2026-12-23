@@ -10,6 +10,9 @@
 
 <PageTitle>@(ExamMode ? "Examen Blanc - Code de la Route" : SelectedTermes.Count > 0 ? $"{TermesGlossaire.Get(SelectedTermes[0])?.Name ?? "Termes"} - Code de la Route" : "Quiz - Code de la Route")</PageTitle>
 
+@* 语义 h1（屏幕阅读器 + FocusOnNavigate 落点），视觉上隐藏 *@
+<MudText Typo="Typo.h1" Class="cdr-sr-only">@(ExamMode ? "Examen blanc" : SelectedTermes.Count > 0 ? "Quiz par termes" : "Quiz")</MudText>
+
 @if (loading)
 {
     <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="my-8" />
