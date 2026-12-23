@@ -181,6 +181,28 @@ CodeDeLaRoute/
 ---
 ## 📝 Journal des modifications / Changelog / 改动日志
 
+### v2.4.7 — Plan « 15 étapes » : offline réelle, robustesse, CI unifiée (2026-12-23)
+
+Améliorations listées après v2.4.6, implémentées une par une (1 commit chacune) :
+
+1. 🖼️ **Images 100 % locales** — 27 fichiers dans `wwwroot/img/` (1,3 Mo) ; 11 hotlinks Unsplash/Wikimedia **déjà morts en ligne** remplacés (panneaux B14 (50)/(80) retrouvés sur Commons, photos par frères de même catégorie). JSON réécrits en chemins relatifs → images enfin offline (le SW précache tout dorénavant)
+2. 📄 **LICENSE** MIT ajoutée (le README pointait un fichier inexistant) + attribution des images
+3. 🔤 **Inter auto-hébergée** — police variable woff2 latine (47 Ko) remplace la feuille Google Fonts bloquante (+ 2 preconnect supprimés), `font-display: swap`, offline
+4. 🛡️ **ErrorBoundary** autour du rendu de page : une page qui plante affiche un panneau « Réessayer / Accueil » au lieu de tuer l'UI ; Recover automatique à la navigation
+5. 🧊 **Préchauffage three.js** en `requestIdleCallback` après le boot → premier panneau 3D sans attendre les ~200 Ko de parsing (vérifié via resource timing)
+6. 📚 **QuickGrid en chargement différé** (`BlazorWebAssemblyLazyLoad` + `Router.OnNavigateAsync`) — 72 Ko retirés du démarrage ; l'erreur classique (charger dans `OnInitializedAsync` = trop tard, la méthode de rendu entière JIT les types) est documentée dans le commit
+7. ⏱️ **Préchargement de l'image suivante** (link rel=preload pendant la lecture de l'explication) — vérifié en CDP : l'image N+1 est en cache avant le clic « Suivante »
+8. 🗂️ **Stratégie de sharding** de la banque de questions documentée dans `QuestionService` (découpage par thème ETG au-delà de 1 Mo/vehicle ; le parallélisme 2-fichiers suffit à 145 Ko)
+9. ♿ **Vrais `<h1>` sur les 6 routes** — `FocusOnNavigate Selector="h1"` ne ciblait jusqu'ici aucun élément réel ; titres reformulés en `Typo.h1` à taille préservée + h1 screen-reader-only sur le quiz
+10. ⏳ **Stopwatch monotone** pour les chronos examen — `DateTime.Now` pouvait sauter ±1 h au changement d'heure d'été en plein milieu d'une épreuve de 30 min
+11. 📡 **404 ≠ panne réseau** : le supplément de questions absent reste silencieux, les vraies erreurs (5xx/réseau/JSON) sont journalisées au lieu d'être avalées
+12. 🔀 **CI fusionnée** : `dotnet.yml` + `deploy-cloudflare.yml` → une seule chaîne (un build/test/publish, artefact, puis 2 jobs de déploiement parallèles) ≈ moitié du temps CI
+13. 🏷️ **Version à source unique** : `<Version>` du csproj → `AppInfo.Version` lu par la puce de l'AppBar (la badge avait dérivé à « v1.0 » pendant des mois)
+14. 🧪 **+3 tests bunit** verrouillant le correctif de pagination : 100 entrées ⇒ exactement 10 lignes + « Page 1 of 10 » ; piège documenté : QuickGrid exige le JSInterop Loose de bunit (import du module JS)
+15. 🧮 **ForceEndQuiz** : dédup par HashSet d'ids au lieu du scan `Any()` O(n²)
+
+Régressions : 64/64 tests unitaires, audit navigation 33/33, smokes quiz/étude/thème/h1/preload/lazy tous verts, PWA offline revérifié sur le build publié.
+
 ### v2.4.6 — Thème clair/sombre globally switchable (2026-12-23) / 全局亮暗色主题切换
 
 - 🌗 **Mode clair complet** — le `MudThemeProvider` était figé sur `IsDarkMode="true"` (la palette claire existait mais ne servait jamais). Déplacé dans `MainLayout` avec un **switch dans la barre d'app** (🌙/☀️) qui bascule toute l'application ; palette claire retravaillée (fonds slate-50/blancs, surfaces, dividers) dans `Services/Theme.cs`
