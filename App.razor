@@ -5,44 +5,7 @@
     </Found>
 </Router>
 
-<MudThemeProvider Theme="_theme" IsDarkMode="true" />
+@* MudThemeProvider 移至 Layout/MainLayout.razor：与 AppBar 的亮/暗开关绑定同一 IsDarkMode 状态 *@
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
-
-@code {
-    private MudTheme _theme = new()
-    {
-        PaletteLight = new PaletteLight()
-        {
-            Primary = "#6366f1",
-            Secondary = "#f59e0b",
-            Success = "#10b981",
-            Error = "#ef4444",
-            Info = "#818cf8",
-            Warning = "#f59e0b",
-        },
-        PaletteDark = new PaletteDark()
-        {
-            Primary = "#818cf8",
-            Secondary = "#fbbf24",
-            Success = "#34d399",
-            Error = "#f87171",
-            Info = "#818cf8",
-            Warning = "#fbbf24",
-            Background = "#0f172a",
-            Surface = "#1e293b",
-            DrawerBackground = "#1a1145",
-            AppbarBackground = "#162033",
-            TextPrimary = "#f1f5f9",
-            TextSecondary = "#94a3b8",
-        },
-        Typography = new Typography()
-        {
-            Default = new DefaultTypography()
-            {
-                FontFamily = new[] { "Inter", "Roboto", "Helvetica", "Arial", "sans-serif" }
-            }
-        }
-    };
-}

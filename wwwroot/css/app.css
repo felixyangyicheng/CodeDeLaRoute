@@ -17,6 +17,16 @@ html, body {
     gap: 1rem;
 }
 
+/* Mode clair : le chargement initial suit le thème choisi (html[data-theme] posé par index.html) */
+html[data-theme="light"] .loading-screen {
+    background: #f8fafc;
+    color: #64748b;
+}
+html[data-theme="light"] .loading-spinner {
+    border-color: rgba(100, 116, 139, 0.18);
+    border-top-color: #6366f1;
+}
+
 .loading-spinner {
     width: 48px;
     height: 48px;
@@ -42,6 +52,11 @@ html, body {
     overflow: hidden;
     border-radius: 12px;
     background: linear-gradient(180deg, rgba(15, 23, 42, 0.10), rgba(15, 23, 42, 0.03));
+}
+
+/* 3D 容器底色跟随主题（canvas 自身有场景天空，这里只是垫底渐层） */
+html[data-theme="light"] .scene3d-wrap {
+    background: linear-gradient(180deg, rgba(148, 163, 184, 0.10), rgba(148, 163, 184, 0.03));
 }
 
 .scene3d-canvas {

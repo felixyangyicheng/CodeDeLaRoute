@@ -1,15 +1,29 @@
 @inherits LayoutComponentBase
+@using CodeDeLaRoute.Services
+@inject IJSRuntime JS
+
+<MudThemeProvider Theme="AppTheme.Current" @bind-IsDarkMode="_isDark" />
 
 <MudLayout>
     <MudAppBar Elevation="1" Dense="true">
         <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
                        OnClick="@ToggleDrawer" />
-        <MudText Typo="Typo.h6" Class="ml-2" Style="font-weight:800; background: linear-gradient(135deg, #818cf8, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        <MudText Typo="Typo.h6" Class="ml-2" Style="font-weight:800; background: linear-gradient(135deg, var(--mud-palette-primary), var(--mud-palette-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
             🚗 Code de la Route
         </MudText>
         <MudSpacer />
+
+        @* Thème clair/sombre — interrupteur global (persisté dans localStorage, 跟随系统偏好起步) *@
+        <div class="d-flex align-center gap-1 mr-2" title="Basculer le thème clair/sombre">
+            <MudIcon Icon="@Icons.Material.Filled.DarkMode" Size="Size.Small" Color="Color.Inherit" Style="opacity:0.85;" />
+            <MudSwitch T="bool" Value="@_isDark" ValueChanged="OnThemeChanged"
+                       Color="Color.Inherit" Size="Size.Small"
+                       aria-label="Basculer le thème clair/sombre" />
+            <MudIcon Icon="@Icons.Material.Filled.LightMode" Size="Size.Small" Color="Color.Inherit" Style="opacity:0.85;" />
+        </div>
+
         <MudChip T="string" Color="Color.Primary" Size="Size.Small" Variant="Variant.Outlined">
-            v1.0
+            v2.4.6
         </MudChip>
     </MudAppBar>
 
@@ -26,6 +40,45 @@
 
 @code {
     private bool _drawerOpen = true;
+
+    /// <summary>全局暗色标志：true = 暗色（默认），false = 亮色。index.html 的启动脚本已按
+    /// localStorage/系统偏好设好 html[data-theme]（加载屏不闪色），这里首帧后读取同一状态。</summary>
+    private bool _isDark = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                var dark = await JS.InvokeAsync<bool>("__cdrIsDark");
+                if (dark != _isDark)
+                {
+                    _isDark = dark;
+                    StateHasChanged();
+                }
+            }
+            catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
+            {
+                // JS 不可用（断线/隐私模式）：保持暗色默认
+            }
+        }
+    }
+
+    private async Task OnThemeChanged(bool dark)
+    {
+        _isDark = dark;
+        try
+        {
+            // provider 调色板由 @bind 生效；这里同步 localStorage 偏好与
+            // html[data-theme]（加载屏/滚动条等 provider 之外的 CSS 用）
+            await JS.InvokeVoidAsync("__cdrSetTheme", dark ? "dark" : "light");
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
+        {
+            // 保存失败不阻断切换
+        }
+    }
 
     private void ToggleDrawer()
     {

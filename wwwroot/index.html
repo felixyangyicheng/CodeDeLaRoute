@@ -8,6 +8,23 @@
     <meta name="description" content="Application d'entraînement au Code de la Route français — Auto & Moto. Questions à choix unique et multiple, mode examen chronométré, suivi de progression." />
     <base href="/" />
     <link rel="preload" id="webassembly" />
+    <script>
+        // Boot anti-flash du thème clair/sombre : lit la préférence (localStorage, sinon
+        // prefers-color-scheme) AVANT le premier paint, pose html[data-theme] (chargement
+        // initial, barres de défilement) et expose les helpers utilisés par MainLayout.
+        window.__cdrIsDark = function () { return document.documentElement.dataset.theme !== 'light'; };
+        window.__cdrSetTheme = function (mode) {
+            document.documentElement.dataset.theme = mode === 'light' ? 'light' : 'dark';
+            try { localStorage.setItem('cdlr_theme', mode === 'light' ? 'light' : 'dark'); } catch (e) { /* mode privé */ }
+        };
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem('cdlr_theme'); } catch (e) { }
+            var dark = saved ? saved === 'dark'
+                : !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
