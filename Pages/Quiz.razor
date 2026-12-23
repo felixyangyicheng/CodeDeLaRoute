@@ -195,7 +195,12 @@ else
     public bool ExamMode { get; set; }
     [SupplyParameterFromQuery(Name = "termes")]
     public string? TermesParam { get; set; }
-    private List<string> SelectedTermes => TermesParam?.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList() ?? new();
+    /// <summary>术语参数预解析：此前是 getter，一次渲染内被 PageTitle/组卷/banner 引用 5 处，
+    /// 每帧重复 Split + 分配；改为 OnParametersSet 计算一次。</summary>
+    private List<string> SelectedTermes = new();
+
+    protected override void OnParametersSet()
+        => SelectedTermes = TermesParam?.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList() ?? new();
 
     private Question CurrentQuestion => questions[currentIndex];
 

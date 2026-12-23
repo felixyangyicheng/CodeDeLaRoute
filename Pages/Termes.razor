@@ -51,7 +51,7 @@ else
         Sélectionnez un ou plusieurs termes
     </MudText>
     <MudText Typo="Typo.caption" Class="mb-3" Style="color: var(--mud-palette-text-secondary);">
-        @(selectedTermes.Count == 0 ? availableTermes.Sum(t => t.Count) : availableTermes.Where(t => selectedTermes.Contains(t.Code)).Sum(t => t.Count)) questions disponibles
+        @TotalForSelected questions disponibles
     </MudText>
 
     <MudPaper Class="pa-4" Elevation="1" Style="border-radius:16px;">
@@ -59,7 +59,8 @@ else
                     SelectionMode="SelectionMode.MultiSelection"
                     CheckMark="true"
                     Variant="Variant.Outlined" Color="Color.Primary">
-            @foreach (var t in availableTermes.OrderByDescending(t => t.Count))
+            @* GetAvailableTermesAsync 已按题数降序返回并缓存同一实例 —— 免去每帧重复排序（旧写法每次渲染都 OrderBy 30 项） *@
+            @foreach (var t in availableTermes)
             {
                 <MudChip Value="@t.Code"
                          Text="@($"{t.Icon} {t.Name} · {t.Count}Q")" />
@@ -80,9 +81,7 @@ else
                StartIcon="@Icons.Material.Filled.PlayArrow"
                Disabled="@(selectedTermes.Count == 0)"
                OnClick="StartTermeQuiz">
-        @(selectedTermes.Count == 1
-            ? $"Commencer — {availableTermes.First(t => t.Code == selectedTermes.First()).Name}"
-            : $"Commencer — {selectedTermes.Count} termes sélectionnés")
+        @StartLabel
     </MudButton>
 
     @if (selectedTermes.Count > 1)
@@ -126,6 +125,36 @@ else
     protected override async Task OnInitializedAsync()
     {
         availableTermes = await QuestionService.GetAvailableTermesAsync(vehicle);
+    }
+
+    /// <summary>选中术语的可用题数：单趟循环 + HashSet（旧写法 Where+Sum 双扫且 Contains 走线性表）。
+    /// 未选中时显示全库题数（服务端缓存列表已按题数降序）。</summary>
+    private int TotalForSelected
+    {
+        get
+        {
+            if (availableTermes is null) return 0;
+            if (selectedTermes.Count == 0) return availableTermes.Sum(t => t.Count);
+            var set = selectedTermes as HashSet<string> ?? selectedTermes.ToHashSet();
+            var total = 0;
+            foreach (var t in availableTermes)
+                if (set.Contains(t.Code)) total += t.Count;
+            return total;
+        }
+    }
+
+    private string StartLabel
+    {
+        get
+        {
+            if (selectedTermes.Count == 1 && availableTermes is not null)
+            {
+                var set = selectedTermes as HashSet<string> ?? selectedTermes.ToHashSet();
+                foreach (var t in availableTermes)
+                    if (set.Contains(t.Code)) return $"Commencer — {t.Name}";
+            }
+            return $"Commencer — {selectedTermes.Count} termes sélectionnés";
+        }
     }
 
     private async Task SwitchToAuto() => await SwitchVehicle("auto");
