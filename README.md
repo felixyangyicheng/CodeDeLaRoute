@@ -15,7 +15,7 @@ Application web progressive (PWA) d'entraînement au Code de la Route français,
 - **🏍️ Double véhicule** — Questions distinctes pour le permis Auto (ETG) et Moto (ETM), avec sélecteur intégré
 - **🏷️ 10 thèmes ETG officiels** — Mapping automatique des 28 catégories vers les 10 thèmes de l'examen réel (L, C, R, M, D, P, N, E, S, U)
 - **🔀 Variantes intelligentes** — Chaque question est déclinée en jusqu'à 5 variantes via 5 stratégies algorithmiques (permutation d'options, négation, substitution de distracteurs, inversion de rôle, perturbation numérique). Le pool effectif dépasse 1400 questions
-- **🖼️ Images contextuelles** — Panneaux de signalisation officiels (Wikimedia Commons, domaine public) et photos de situations réelles (Unsplash)
+- **🖼️ Images contextuelles** — 27 images **auto-hébergées** (`wwwroot/img/`, 1,3 Mo) : panneaux officiels (Wikimedia Commons, domaine public) et photos de situations. Fini les liens morts : 11 URLs Unsplash/Wikimedia externes étaient déjà 404 en ligne, toutes remplacées et téléchargées — les images sont désormais disponibles hors-ligne via le Service Worker
 - **🎬 Simulation 3D** — Scènes Three.js animées par thème (rond-point, carrefour, feux, passage piéton, vitesse, inter-files, pluie/nuit), caméra pilotable, panneau repliable dans le quiz + bannière d'accueil
 - **📊 Statistiques** — Historique détaillé, score moyen, progression par catégorie, meilleur score, temps total. Stockage local (localStorage)
 - **📱 PWA** — Installable sur mobile/desktop, fonctionnement hors-ligne, manifeste, service worker avec cache du shell applicatif et des données
@@ -30,7 +30,7 @@ Application web progressive (PWA) d'entraînement au Code de la Route français,
 | Données | JSON statique chargé via HttpClient |
 | Stockage | localStorage (statistiques) |
 | Cache | Service Worker (PWA) |
-| Images | Wikimedia Commons + Unsplash |
+| Images | 27 fichiers auto-hébergés `wwwroot/img/` (Commons panneaux domaine public + photos), préchargés par le SW |
 | 3D | Three.js r188 (auto-hébergé, MIT) — scènes procédurales animées |
 
 ## Lancement
@@ -106,14 +106,14 @@ Progressive Web App (PWA) for French driving theory test practice, covering both
 - **🏍️ Dual Vehicle** — Separate question banks for Car (ETG) and Motorcycle (ETM)
 - **🏷️ 10 official ETG themes** — Auto-mapping of 28 categories to the 10 real exam themes (L, C, R, M, D, P, N, E, S, U)
 - **🔀 Smart Variants** — Up to 5 variants per question via algorithmic strategies (option shuffle, negation, distractor swap, role inversion, numeric perturbation). Effective pool exceeds 1400 questions
-- **🖼️ Contextual Images** — Official road signs (Wikimedia Commons) and real-world photos (Unsplash)
+- **🖼️ Contextual Images** — 27 **self-hosted** images (`wwwroot/img/`, 1.3 MB): official road signs (Wikimedia Commons, public domain) plus photos. 11 hotlinked Unsplash/Wikimedia URLs were already dead online — all replaced and vendored; images now work offline via the service worker
 - **🎬 3D Simulation** — Themed Three.js animated scenes (roundabout, intersection, traffic lights, crosswalk, speed limits, lane filtering, rain/night streets) with draggable camera, collapsible panel in quiz + animated home banner
 - **📊 Statistics** — Detailed history, average score, per-category progress, stored in localStorage
 - **📱 PWA** — Installable, offline-capable with service worker caching
 
 ### Tech Stack
 
-.NET 11 Blazor WASM (CoreCLR) · MudBlazor 9.4 · QuickGrid · Gateway (dev server) · Static JSON via HttpClient · localStorage · Service Worker · Wikimedia Commons + Unsplash
+.NET 11 Blazor WASM (CoreCLR) · MudBlazor 9.4 · QuickGrid · Gateway (dev server) · Static JSON via HttpClient · localStorage · Service Worker · 27 self-hosted images (`wwwroot/img/`)
 
 ### Run
 
@@ -137,7 +137,7 @@ dotnet run
 - **🏍️ 双车辆模式** — 汽车（ETG）和摩托车（ETM）各自独立的题库，内置切换器
 - **🏷️ 10 个官方 ETG 主题** — 28 个分类自动映射至真实考试的 10 个主题（L、C、R、M、D、P、N、E、S、U）
 - **🔀 智能变体** — 每道题通过 5 种算法策略（选项乱序、否定式改问、干扰项替换、角色互换、数值扰动）生成最多 5 道变体题，有效题库超过 1400 道
-- **🖼️ 情景图片** — 官方路标（Wikimedia Commons 公共领域）和真实场景照片（Unsplash）
+- **🖼️ 情景图片** — **27 张本地托管图片**（`wwwroot/img/`，1.3 MB）：官方路标（Wikimedia Commons 公共领域）与场景照片。原先 11 个 Unsplash/Wikimedia 外链已在线失效，全部替换并本地化，离线也可显示（Service Worker 缓存）
 - **🎬 3D 场景模拟** — Three.js 程序化动画场景按主题匹配考题（环岛、路口、红绿灯、人行横道、限速、摩托车穿插、雨夜街景），可拖拽旋转视角；测验内置可折叠 3D 面板，首页含 3D 动画横幅
 - **📊 数据统计** — 详细历史记录、平均分、分类进度、最佳成绩，存储于 localStorage
 - **📱 PWA 支持** — 可安装到桌面/手机，离线可用，Service Worker 缓存

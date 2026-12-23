@@ -4,7 +4,7 @@
     "category": "Équipement",
     "difficulty": "Moyen",
     "text": "La visière d'un casque doit être :",
-    "imageUrl": "https://images.unsplash.com/photo-1558981852-426c6c22a060?w=600&fit=crop",
+    "imageUrl": "img/photo-1558981852-426c6c22a060.jpg",
     "options": ["Teintée la nuit", "Homologuée et sans rayure", "Toujours ouverte", "En plastique simple"],
     "correctAnswerIndices": [1],
     "explanation": "La visière doit être homologuée et en bon état. Une visière rayée ou teintée la nuit réduit la vision."
@@ -14,7 +14,7 @@
     "category": "Équipement",
     "difficulty": "Difficile",
     "text": "Quels sont les équipements de protection homologués ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1558981852-426c6c22a060?w=600&fit=crop",
+    "imageUrl": "img/photo-1558981852-426c6c22a060.jpg",
     "options": ["Casque ECE 22-05", "Gants CE", "Blouson avec dorsale", "Bottes montantes"],
     "correctAnswerIndices": [0, 1],
     "explanation": "Seuls le casque ECE et les gants CE sont obligatoires. Le blouson et les bottes sont recommandés mais pas obligatoires."
@@ -24,7 +24,7 @@
     "category": "Équipement",
     "difficulty": "Facile",
     "text": "Par temps de pluie, quel équipement améliore la visibilité ?",
-    "imageUrl": "https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?w=600&fit=crop",
+    "imageUrl": "img/photo-1534274988757-a28bf1a57c17.jpg",
     "options": ["Un gilet jaune fluo", "Un blouson noir", "Des gants en cuir", "Un casque foncé"],
     "correctAnswerIndices": [0],
     "explanation": "Le gilet jaune fluo (ou veste haute visibilité) améliore considérablement votre visibilité sous la pluie."
@@ -44,7 +44,7 @@
     "category": "Équipement",
     "difficulty": "Difficile",
     "text": "Quelle est la durée de vie recommandée d'un casque moto (sans choc) ?",
-    "imageUrl": "https://images.unsplash.com/photo-1558981852-426c6c22a060?w=600&fit=crop",
+    "imageUrl": "img/photo-1558981852-426c6c22a060.jpg",
     "options": ["1 an", "3 ans", "5 ans", "10 ans"],
     "correctAnswerIndices": [2],
     "explanation": "Même sans choc, un casque se dégrade avec le temps. Il est recommandé de le remplacer tous les 5 ans."
@@ -54,7 +54,7 @@
     "category": "Maîtrise",
     "difficulty": "Moyen",
     "text": "En moto, le frein moteur est :",
-    "imageUrl": "https://images.unsplash.com/photo-1558980395-d8a3c7960ce6?w=600&fit=crop",
+    "imageUrl": "img/photo-1534274988757-a28bf1a57c17.jpg",
     "options": ["Inefficace", "Très utile en complément des freins", "Dangereux", "Réservé aux professionnels"],
     "correctAnswerIndices": [1],
     "explanation": "Le frein moteur est très utile en descente ou à l'approche d'un virage. Il complète le freinage sans user les plaquettes."
@@ -64,7 +64,7 @@
     "category": "Maîtrise",
     "difficulty": "Difficile",
     "text": "En virage serré, quelles techniques appliquer ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1558980395-d8a3c7960ce6?w=600&fit=crop",
+    "imageUrl": "img/photo-1534274988757-a28bf1a57c17.jpg",
     "options": ["Rétrograder avant le virage", "Regarder la sortie", "Accélérer progressivement en sortie", "Freiner dans le virage"],
     "correctAnswerIndices": [0, 1, 2],
     "explanation": "Rétrogradez avant, regardez la sortie, accélérez en sortie. Ne freinez pas dans le virage (sauf urgence)."
@@ -114,7 +114,7 @@
     "category": "Conduite",
     "difficulty": "Difficile",
     "text": "Quels dangers menacent un motard à un carrefour ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1494522855154-9297ac14b55f?w=600&fit=crop",
+    "imageUrl": "img/photo-1494522855154-9297ac14b55f.jpg",
     "options": ["Refus de priorité d'un véhicule", "Angle mort des autres usagers", "Chaussée glissante", "Piétons traversant"],
     "correctAnswerIndices": [0, 1, 2, 3],
     "explanation": "Tous ces dangers sont réels aux carrefours. Anticipez, ralentissez et soyez visible."
@@ -124,7 +124,7 @@
     "category": "Conduite",
     "difficulty": "Facile",
     "text": "Pour prendre un virage à droite en moto, vous devez :",
-    "imageUrl": "https://images.unsplash.com/photo-1558980395-d8a3c7960ce6?w=600&fit=crop",
+    "imageUrl": "img/photo-1534274988757-a28bf1a57c17.jpg",
     "options": ["Pousser le guidon à droite", "Tirer le guidon à gauche", "Pencher uniquement le corps", "Tourner le guidon comme un vélo"],
     "correctAnswerIndices": [0],
     "explanation": "Pour tourner à droite, poussez le guidon du côté droit (contre-braquage). La moto s'incline naturellement."
@@ -174,7 +174,7 @@
     "category": "Conduite",
     "difficulty": "Moyen",
     "text": "En moto, à l'approche d'un virage en épingle, vous devez :",
-    "imageUrl": "https://images.unsplash.com/photo-1558980395-d8a3c7960ce6?w=600&fit=crop",
+    "imageUrl": "img/photo-1534274988757-a28bf1a57c17.jpg",
     "options": ["Rétrograder et adapter votre allure", "Accélérer pour passer vite", "Freiner fort dans le virage", "Couper le virage"],
     "correctAnswerIndices": [0],
     "explanation": "Rétrogradez avant l'épingle, adaptez votre vitesse, regardez la sortie et restez sur votre voie."
@@ -194,7 +194,7 @@
     "category": "Sécurité",
     "difficulty": "Difficile",
     "text": "Quelles mesures réduisent le risque d'accident à moto ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1558980395-d8a3c7960ce6?w=600&fit=crop",
+    "imageUrl": "img/photo-1534274988757-a28bf1a57c17.jpg",
     "options": ["Porter des vêtements clairs", "Respecter les distances de sécurité", "Anticiper les intentions des autres", "Adapter sa vitesse aux conditions"],
     "correctAnswerIndices": [0, 1, 2, 3],
     "explanation": "Toutes ces mesures réduisent le risque : visibilité, distances, anticipation et vitesse adaptée."
@@ -244,7 +244,7 @@
     "category": "Mécanique",
     "difficulty": "Difficile",
     "text": "Quels éléments vérifier avant chaque sortie à moto ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1562157873-38bc5ca4e3c7?w=600&fit=crop",
+    "imageUrl": "img/photo-1558981852-426c6c22a060.jpg",
     "options": ["Éclairage", "Pression des pneus", "Niveau d'huile", "Tension de chaîne"],
     "correctAnswerIndices": [0, 1],
     "explanation": "Avant chaque sortie, vérifiez au moins l'éclairage et la pression des pneus. Huile et chaîne se vérifient régulièrement."
@@ -264,7 +264,7 @@
     "category": "Mécanique",
     "difficulty": "Moyen",
     "text": "Une chaîne trop tendue entraîne :",
-    "imageUrl": "https://images.unsplash.com/photo-1562157873-38bc5ca4e3c7?w=600&fit=crop",
+    "imageUrl": "img/photo-1558981852-426c6c22a060.jpg",
     "options": ["Une usure prématurée de la transmission", "Une meilleure accélération", "Une consommation réduite", "Aucun problème"],
     "correctAnswerIndices": [0],
     "explanation": "Une chaîne trop tendue use prématurément les roulements de boîte et de roue, et peut casser."
@@ -344,7 +344,7 @@
     "category": "Passager",
     "difficulty": "Difficile",
     "text": "Quelles sont les obligations du passager moto ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1558981852-426c6c22a060?w=600&fit=crop",
+    "imageUrl": "img/photo-1558981852-426c6c22a060.jpg",
     "options": ["Porter un casque", "Porter des gants certifiés", "Garder les pieds sur les repose-pieds", "Se tenir aux poignées de maintien"],
     "correctAnswerIndices": [0, 1, 2, 3],
     "explanation": "Toutes ces obligations incombent au passager : casque, gants CE, pieds sur les repose-pieds, mains sur les poignées."
@@ -374,7 +374,7 @@
     "category": "Vitesse",
     "difficulty": "Moyen",
     "text": "Un motard novice (permis probatoire) est limité à :",
-    "imageUrl": "https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?w=600&fit=crop",
+    "imageUrl": "img/photo-1464219789935-c2d9d9aba644.jpg",
     "options": ["80 km/h sur route, 100 sur autoroute", "100 km/h sur route, 110 sur autoroute", "80 km/h sur route, 110 sur autoroute", "Pas de limitation spécifique"],
     "correctAnswerIndices": [2],
     "explanation": "Le motard novice est limité à 80 km/h sur route (au lieu de 80) et 110 km/h sur autoroute (au lieu de 130)."
@@ -384,7 +384,7 @@
     "category": "Vitesse",
     "difficulty": "Difficile",
     "text": "Quelles sanctions pour un excès de vitesse ≥ 50 km/h à moto ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1544829728-e5cb9eed20a6?w=600&fit=crop",
+    "imageUrl": "img/photo-1464219789935-c2d9d9aba644.jpg",
     "options": ["Retrait de 6 points", "Suspension de permis", "Confiscation du véhicule", "Amende jusqu'à 1500 €"],
     "correctAnswerIndices": [0, 1, 2, 3],
     "explanation": "Toutes ces sanctions sont encourues pour un excès ≥ 50 km/h."
@@ -394,7 +394,7 @@
     "category": "Vitesse",
     "difficulty": "Moyen",
     "text": "Sur autoroute, une moto peut-elle rouler à 130 km/h sous la pluie ?",
-    "imageUrl": "https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?w=600&fit=crop",
+    "imageUrl": "img/photo-1534274988757-a28bf1a57c17.jpg",
     "options": ["Oui", "Non, la limite est alors de 110 km/h", "Oui, si la visibilité est bonne", "Non, la limite est de 100 km/h"],
     "correctAnswerIndices": [1],
     "explanation": "Sous la pluie, la vitesse maximale est abaissée à 110 km/h sur autoroute, quel que soit le véhicule."
@@ -484,7 +484,7 @@
     "category": "Conditions météo moto",
     "difficulty": "Moyen",
     "text": "Par temps de brouillard à moto, vous devez :",
-    "imageUrl": "https://images.unsplash.com/photo-1485236715568-ddc5ee6ca227?w=600&fit=crop",
+    "imageUrl": "img/photo-1485236715568-ddc5ee6ca227.jpg",
     "options": ["Allumer les feux de brouillard si équipé", "Rouler en feux de route", "Accélérer pour sortir du brouillard", "Suivre de près le véhicule devant"],
     "correctAnswerIndices": [0],
     "explanation": "Allumez vos feux de brouillard avant et arrière si votre moto en est équipée, et réduisez votre vitesse."
@@ -504,7 +504,7 @@
     "category": "Conditions météo moto",
     "difficulty": "Difficile",
     "text": "Quels dangers pour un motard l'hiver ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=600&fit=crop",
+    "imageUrl": "img/photo-1418985991508-e47386d96a71.jpg",
     "options": ["Verglas", "Plaques de neige", "Sel de déneigement glissant", "Hypothermie"],
     "correctAnswerIndices": [0, 1, 2, 3],
     "explanation": "Tous ces dangers menacent le motard l'hiver : verglas, neige, sel, et froid intense."
@@ -534,7 +534,7 @@
     "category": "Circulation interfile",
     "difficulty": "Moyen",
     "text": "L'interfile est autorisée uniquement entre :",
-    "imageUrl": "https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?w=600&fit=crop",
+    "imageUrl": "img/photo-1464219789935-c2d9d9aba644.jpg",
     "options": ["Les deux voies les plus à gauche", "Toutes les voies", "Les voies de droite", "Les bandes d'arrêt d'urgence"],
     "correctAnswerIndices": [0],
     "explanation": "L'interfile est autorisée uniquement entre les deux voies les plus à gauche d'une chaussée à 2 voies ou plus."
@@ -544,7 +544,7 @@
     "category": "Circulation interfile",
     "difficulty": "Difficile",
     "text": "Quelles conditions pour l'interfile ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?w=600&fit=crop",
+    "imageUrl": "img/photo-1464219789935-c2d9d9aba644.jpg",
     "options": ["Trafic dense et files ralenties", "Espace suffisant entre les files", "Vitesse ≤ 50 km/h", "Écart ≤ 30 km/h avec les véhicules dépassés"],
     "correctAnswerIndices": [0, 1, 2, 3],
     "explanation": "Toutes ces conditions doivent être réunies pour pratiquer l'interfile légalement."
@@ -574,7 +574,7 @@
     "category": "Conduite",
     "difficulty": "Difficile",
     "text": "Quels comportements adopter derrière un poids lourd ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?w=600&fit=crop",
+    "imageUrl": "img/photo-1464219789935-c2d9d9aba644.jpg",
     "options": ["Garder une distance de sécurité accrue", "Se placer pour être vu dans ses rétroviseurs", "Anticiper ses angles morts", "Le doubler rapidement"],
     "correctAnswerIndices": [0, 1, 2],
     "explanation": "Gardez vos distances, placez-vous dans son champ de vision, et anticipez. Ne doublez que si les conditions le permettent."
@@ -584,7 +584,7 @@
     "category": "Conduite",
     "difficulty": "Moyen",
     "text": "En agglomération, un motard doit être particulièrement attentif :",
-    "imageUrl": "https://images.unsplash.com/photo-1494522855154-9297ac14b55f?w=600&fit=crop",
+    "imageUrl": "img/photo-1494522855154-9297ac14b55f.jpg",
     "options": ["Aux ouvertures de portières", "Aux piétons traversant", "Aux véhicules tournant sans clignotant", "Toutes ces réponses"],
     "correctAnswerIndices": [3],
     "explanation": "En ville, soyez attentif à tout : portières, piétons, véhicules sans clignotant, angles morts."
@@ -604,7 +604,7 @@
     "category": "Conduite",
     "difficulty": "Moyen",
     "text": "Pour changer de file sur autoroute à moto, vous devez :",
-    "imageUrl": "https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?w=600&fit=crop",
+    "imageUrl": "img/photo-1464219789935-c2d9d9aba644.jpg",
     "options": ["Mettre le clignotant et contrôler l'angle mort", "Accélérer et changer sans prévenir", "Klaxonner en changeant", "Lever le bras"],
     "correctAnswerIndices": [0],
     "explanation": "Comme en voiture : clignotant + contrôle visuel + angle mort avant de changer de file."
@@ -624,7 +624,7 @@
     "category": "Mécanique",
     "difficulty": "Moyen",
     "text": "Les plaquettes de frein doivent être remplacées quand :",
-    "imageUrl": "https://images.unsplash.com/photo-1562157873-38bc5ca4e3c7?w=600&fit=crop",
+    "imageUrl": "img/photo-1558981852-426c6c22a060.jpg",
     "options": ["Elles sont entièrement usées", "L'épaisseur de garniture est inférieure à 2 mm", "Après 50 000 km", "Jamais"],
     "correctAnswerIndices": [1],
     "explanation": "Remplacez les plaquettes quand l'épaisseur de garniture descend sous 2 mm. Des plaquettes usées = freinage inefficace."
@@ -664,7 +664,7 @@
     "category": "Conduite",
     "difficulty": "Moyen",
     "text": "En moto, le contre-braquage consiste à :",
-    "imageUrl": "https://images.unsplash.com/photo-1558980395-d8a3c7960ce6?w=600&fit=crop",
+    "imageUrl": "img/photo-1534274988757-a28bf1a57c17.jpg",
     "options": ["Tourner le guidon dans le sens opposé au virage pour initier l'inclinaison", "Freiner du frein arrière", "Contre-braquer avec les pieds", "Pencher uniquement le haut du corps"],
     "correctAnswerIndices": [0],
     "explanation": "Le contre-braquage est la technique qui consiste à pousser légèrement le guidon du côté où l'on veut tourner."

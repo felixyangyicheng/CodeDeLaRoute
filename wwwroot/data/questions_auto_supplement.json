@@ -4,7 +4,7 @@
     "category": "Signalisation",
     "difficulty": "Facile",
     "text": "Un panneau de danger est toujours de forme :",
-    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/France_road_sign_A1a.svg?width=480",
+    "imageUrl": "img/France_road_sign_A1a.svg",
     "options": ["Ronde", "Triangulaire", "Carrée", "Rectangulaire"],
     "correctAnswerIndices": [1],
     "explanation": "Les panneaux de danger sont toujours triangulaires, bordés de rouge."
@@ -24,7 +24,7 @@
     "category": "Signalisation",
     "difficulty": "Moyen",
     "text": "Un panneau de limitation de vitesse est de forme :",
-    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/France_road_sign_B14_50.svg?width=480",
+    "imageUrl": "img/France_road_sign_B14_50.svg",
     "options": ["Triangulaire", "Ronde à fond blanc bordée de rouge", "Carrée à fond bleu", "Rectangulaire"],
     "correctAnswerIndices": [1],
     "explanation": "Les limitations de vitesse sont des panneaux ronds à fond blanc bordés de rouge."
@@ -44,7 +44,7 @@
     "category": "Signalisation",
     "difficulty": "Difficile",
     "text": "Quels panneaux sont de forme triangulaire ? (plusieurs réponses)",
-    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/France_road_sign_A1a.svg?width=480",
+    "imageUrl": "img/France_road_sign_A1a.svg",
     "options": ["Panneau de danger", "Panneau de cédez-le-passage", "Panneau STOP", "Panneau d'obligation"],
     "correctAnswerIndices": [0, 1],
     "explanation": "Les panneaux de danger et le cédez-le-passage sont triangulaires. Le STOP est octogonal, l'obligation est ronde."
@@ -74,7 +74,7 @@
     "category": "Priorité",
     "difficulty": "Moyen",
     "text": "Qui est prioritaire dans une intersection où le feu passe au rouge ?",
-    "imageUrl": "https://images.unsplash.com/photo-1621976360623-004223292274?w=600&fit=crop",
+    "imageUrl": "img/France_road_sign_A1a.svg",
     "options": ["Les véhicules déjà engagés dans l'intersection", "Les véhicules qui arrivent au feu rouge", "Les piétons uniquement", "Personne, tout le monde s'arrête"],
     "correctAnswerIndices": [0],
     "explanation": "Les véhicules déjà engagés dans l'intersection doivent la dégager, même si le feu passe au rouge."
@@ -104,7 +104,7 @@
     "category": "Priorité",
     "difficulty": "Moyen",
     "text": "Face à un panneau STOP, vous devez marquer l'arrêt :",
-    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/France_road_sign_AB4.svg?width=480",
+    "imageUrl": "img/France_road_sign_AB4.svg",
     "options": ["Avant la ligne blanche", "Après la ligne blanche", "Au niveau du panneau", "N'importe où"],
     "correctAnswerIndices": [0],
     "explanation": "L'arrêt doit être marqué avant la ligne blanche. S'il n'y a pas de ligne, avant le panneau."
@@ -124,7 +124,7 @@
     "category": "Vitesse",
     "difficulty": "Difficile",
     "text": "Sur quel type de route la vitesse maximale est-elle de 110 km/h par temps sec pour un conducteur confirmé ?",
-    "imageUrl": "https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?w=600&fit=crop",
+    "imageUrl": "img/photo-1464219789935-c2d9d9aba644.jpg",
     "options": ["Autoroute à 2×2 voies", "Route à 2×2 voies avec séparateur central", "Route nationale à double sens", "Voie rapide urbaine"],
     "correctAnswerIndices": [1],
     "explanation": "Les routes à 2×2 voies avec séparateur central (hors autoroute) sont limitées à 110 km/h."
@@ -144,7 +144,7 @@
     "category": "Vitesse",
     "difficulty": "Difficile",
     "text": "Quelles sanctions pour un excès de vitesse de 30 km/h sur autoroute ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1544829728-e5cb9eed20a6?w=600&fit=crop",
+    "imageUrl": "img/photo-1464219789935-c2d9d9aba644.jpg",
     "options": ["135 € d'amende", "Retrait de 2 points", "Retrait de 3 points", "Suspension possible du permis"],
     "correctAnswerIndices": [0, 1],
     "explanation": "Excès de 30 km/h sur autoroute (130→160) : 135 € et 2 points."
@@ -234,7 +234,7 @@
     "category": "Éclairage",
     "difficulty": "Moyen",
     "text": "Par forte pluie, quels feux devez-vous allumer ?",
-    "imageUrl": "https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?w=600&fit=crop",
+    "imageUrl": "img/photo-1534274988757-a28bf1a57c17.jpg",
     "options": ["Feux de position uniquement", "Feux de croisement", "Feux de route", "Feux de brouillard arrière"],
     "correctAnswerIndices": [1],
     "explanation": "Par forte pluie, allumez vos feux de croisement. Les feux de brouillard arrière sont réservés au brouillard/neige."
@@ -244,7 +244,7 @@
     "category": "Éclairage",
     "difficulty": "Difficile",
     "text": "En cas de panne d'éclairage la nuit, vous devez : (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1473330694553-7babfd5ef4fa?w=600&fit=crop",
+    "imageUrl": "img/photo-1507400492013-162706c8c05e.jpg",
     "options": ["Vous arrêter dès que possible", "Allumer vos warning", "Rouler au ralenti", "Utiliser une lampe de poche"],
     "correctAnswerIndices": [0, 1],
     "explanation": "Arrêtez-vous dès que possible et allumez vos warning. Ne continuez pas sans éclairage."
@@ -264,7 +264,7 @@
     "category": "Éclairage",
     "difficulty": "Moyen",
     "text": "Dans un tunnel éclairé, vous devez :",
-    "imageUrl": "https://images.unsplash.com/photo-1496568816309-51d7c20e3b21?w=600&fit=crop",
+    "imageUrl": "img/photo-1496568816309-51d7c20e3b21.jpg",
     "options": ["Allumer vos feux de croisement", "Éteindre tous vos feux", "Allumer vos feux de route", "Rouler en feux de position"],
     "correctAnswerIndices": [0],
     "explanation": "Même dans un tunnel éclairé, l'allumage des feux de croisement est obligatoire."
@@ -294,7 +294,7 @@
     "category": "Sécurité",
     "difficulty": "Difficile",
     "text": "Quels éléments vérifier régulièrement pour la sécurité ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1550355191-aa8a80b1a558?w=600&fit=crop",
+    "imageUrl": "img/photo-1464219789935-c2d9d9aba644.jpg",
     "options": ["Pression des pneus", "État des essuie-glaces", "Niveau de liquide de frein", "Fonctionnement des feux"],
     "correctAnswerIndices": [0, 1, 2, 3],
     "explanation": "Tous ces éléments sont à vérifier régulièrement : pneus, essuie-glaces, freins, éclairage."
@@ -314,7 +314,7 @@
     "category": "Sécurité",
     "difficulty": "Moyen",
     "text": "Sur autoroute, la distance de sécurité à 130 km/h est d'environ :",
-    "imageUrl": "https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?w=600&fit=crop",
+    "imageUrl": "img/photo-1464219789935-c2d9d9aba644.jpg",
     "options": ["50 mètres", "73 mètres (2 secondes)", "100 mètres", "30 mètres"],
     "correctAnswerIndices": [1],
     "explanation": "À 130 km/h, la distance parcourue en 2 secondes est d'environ 73 mètres. C'est la distance de sécurité minimale."
@@ -374,7 +374,7 @@
     "category": "Environnement",
     "difficulty": "Facile",
     "text": "Pour circuler dans une ZFE (Zone à Faibles Émissions), vous devez :",
-    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Crit%27Air_vignette.svg?width=480",
+    "imageUrl": "img/photo-1532635241-17e820acc59f.jpg",
     "options": ["Avoir un véhicule électrique", "Avoir une vignette Crit'Air", "Payer un péage", "Rouler au diesel"],
     "correctAnswerIndices": [1],
     "explanation": "La vignette Crit'Air est obligatoire pour circuler dans les ZFE, quelle que soit la motorisation."
@@ -384,7 +384,7 @@
     "category": "Environnement",
     "difficulty": "Difficile",
     "text": "Quels véhicules peuvent circuler dans une ZFE ? (plusieurs réponses)",
-    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Crit%27Air_vignette.svg?width=480",
+    "imageUrl": "img/photo-1532635241-17e820acc59f.jpg",
     "options": ["Véhicules Crit'Air 0 (électriques)", "Véhicules Crit'Air 1", "Véhicules Crit'Air 2", "Tous les véhicules avec vignette"],
     "correctAnswerIndices": [0, 1, 2],
     "explanation": "Selon la ZFE, les Crit'Air 0, 1, 2 sont généralement autorisés. Les 3, 4, 5 sont souvent restreints."
@@ -404,7 +404,7 @@
     "category": "Piétons et Cyclistes",
     "difficulty": "Facile",
     "text": "À un passage piéton, les piétons sont prioritaires :",
-    "imageUrl": "https://images.unsplash.com/photo-1509099836639-18ba1795216d?w=600&fit=crop",
+    "imageUrl": "img/photo-1509099836639-18ba1795216d.jpg",
     "options": ["Uniquement s'ils sont déjà engagés", "Dès qu'ils manifestent l'intention de traverser", "Jamais", "Seulement avec un feu vert piéton"],
     "correctAnswerIndices": [1],
     "explanation": "Les piétons sont prioritaires dès qu'ils manifestent clairement l'intention de traverser."
@@ -414,7 +414,7 @@
     "category": "Piétons et Cyclistes",
     "difficulty": "Moyen",
     "text": "Un cycliste peut-il rouler de front à deux sur la chaussée ?",
-    "imageUrl": "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=600&fit=crop",
+    "imageUrl": "img/photo-1517649763962-0c623066013b.jpg",
     "options": ["Jamais", "Oui, de jour uniquement", "Oui, et ils doivent se remettre en file à l'approche d'un véhicule", "Oui, tout le temps"],
     "correctAnswerIndices": [2],
     "explanation": "Les cyclistes peuvent rouler à deux de front, mais doivent se remettre en file simple à l'approche d'un véhicule."
@@ -504,7 +504,7 @@
     "category": "Conditions Météo",
     "difficulty": "Facile",
     "text": "Par temps de neige, que devez-vous faire avant de partir ?",
-    "imageUrl": "https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=600&fit=crop",
+    "imageUrl": "img/photo-1418985991508-e47386d96a71.jpg",
     "options": ["Dégivrer toutes les vitres et rétroviseurs", "Rouler immédiatement pour réchauffer le moteur", "Mettre les feux de route", "Laisser une fine couche de neige sur le toit"],
     "correctAnswerIndices": [0],
     "explanation": "Dégivrez TOUTES les surfaces vitrées et rétroviseurs. Le toit doit aussi être déneigé pour ne pas projeter de neige."
@@ -514,7 +514,7 @@
     "category": "Conditions Météo",
     "difficulty": "Moyen",
     "text": "La distance de freinage sur chaussée verglacée est multipliée par :",
-    "imageUrl": "https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=600&fit=crop",
+    "imageUrl": "img/photo-1418985991508-e47386d96a71.jpg",
     "options": ["2", "3", "5", "10"],
     "correctAnswerIndices": [3],
     "explanation": "Sur chaussée verglacée, la distance de freinage peut être multipliée par 10 par rapport au sol sec."
@@ -524,7 +524,7 @@
     "category": "Conditions Météo",
     "difficulty": "Difficile",
     "text": "Quels équipements sont obligatoires en zone montagne en hiver ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=600&fit=crop",
+    "imageUrl": "img/photo-1418985991508-e47386d96a71.jpg",
     "options": ["Pneus neige ou chaînes", "Grattoir à givre", "Gilet de sécurité", "Triangle de présignalisation"],
     "correctAnswerIndices": [0],
     "explanation": "Seuls les pneus neige (ou chaînes) sont obligatoires en zone montagne. Les autres équipements sont obligatoires partout."
@@ -544,7 +544,7 @@
     "category": "Conditions Météo",
     "difficulty": "Moyen",
     "text": "Avec des chaînes à neige, la vitesse maximale est de :",
-    "imageUrl": "https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=600&fit=crop",
+    "imageUrl": "img/photo-1418985991508-e47386d96a71.jpg",
     "options": ["30 km/h", "50 km/h", "70 km/h", "90 km/h"],
     "correctAnswerIndices": [1],
     "explanation": "Avec des chaînes, ne dépassez pas 50 km/h pour éviter d'endommager les chaînes et la chaussée."
@@ -554,7 +554,7 @@
     "category": "Tunnels et Autoroutes",
     "difficulty": "Facile",
     "text": "Sur autoroute, la bande d'arrêt d'urgence est réservée :",
-    "imageUrl": "https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?w=600&fit=crop",
+    "imageUrl": "img/photo-1464219789935-c2d9d9aba644.jpg",
     "options": ["Au stationnement", "Aux véhicules lents", "Aux arrêts d'urgence uniquement", "Au dépassement"],
     "correctAnswerIndices": [2],
     "explanation": "La bande d'arrêt d'urgence est strictement réservée aux arrêts d'urgence. Y circuler = 135 € d'amende."
@@ -564,7 +564,7 @@
     "category": "Tunnels et Autoroutes",
     "difficulty": "Moyen",
     "text": "Dans un tunnel, en cas d'incendie, vous devez :",
-    "imageUrl": "https://images.unsplash.com/photo-1496568816309-51d7c20e3b21?w=600&fit=crop",
+    "imageUrl": "img/photo-1496568816309-51d7c20e3b21.jpg",
     "options": ["Faire demi-tour", "Évacuer le véhicule et rejoindre une issue de secours", "Rester dans le véhicule", "Accélérer pour sortir"],
     "correctAnswerIndices": [1],
     "explanation": "En cas d'incendie dans un tunnel : évacuez immédiatement et rejoignez l'issue de secours la plus proche."
@@ -584,7 +584,7 @@
     "category": "Tunnels et Autoroutes",
     "difficulty": "Difficile",
     "text": "Quelles règles s'appliquent dans un tunnel ? (plusieurs réponses)",
-    "imageUrl": "https://images.unsplash.com/photo-1496568816309-51d7c20e3b21?w=600&fit=crop",
+    "imageUrl": "img/photo-1496568816309-51d7c20e3b21.jpg",
     "options": ["Allumer les feux de croisement", "Respecter les distances de sécurité", "Couper la radio pour écouter les messages", "Ne pas s'arrêter sauf urgence"],
     "correctAnswerIndices": [0, 1, 2, 3],
     "explanation": "Toutes ces règles s'appliquent : feux allumés, distances, radio allumée sur fréquence diffusée, pas d'arrêt."
@@ -594,7 +594,7 @@
     "category": "Tunnels et Autoroutes",
     "difficulty": "Facile",
     "text": "Sur autoroute, il est interdit de :",
-    "imageUrl": "https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?w=600&fit=crop",
+    "imageUrl": "img/photo-1464219789935-c2d9d9aba644.jpg",
     "options": ["Faire demi-tour", "Rouler à 130 km/h", "Dépasser par la gauche", "Utiliser le régulateur"],
     "correctAnswerIndices": [0],
     "explanation": "Faire demi-tour ou marche arrière sur autoroute est strictement interdit et extrêmement dangereux."
