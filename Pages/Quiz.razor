@@ -360,20 +360,18 @@ else
         endTime = _clock.Elapsed;
         timer?.Dispose();
 
-        // Mark remaining unanswered questions as wrong
+        // 将剩余未答题一律记错。已记录的（HandleTimeUp 超时条目）用 id 哈希去重，
+        // 取代此前循环内 Any(...) 的 O(n²) 线性扫描。
+        var recordedIds = questionResults.Select(qr => qr.Question.Id).ToHashSet();
         for (int i = currentIndex; i < questions.Count; i++)
         {
-            // Skip if already recorded (HandleTimeUp case)
-            var alreadyRecorded = questionResults.Any(qr => qr.Question.Id == questions[i].Id && qr.UserAnswerIndices.Count == 0 && !qr.IsCorrect);
-            if (!alreadyRecorded)
+            if (!recordedIds.Add(questions[i].Id)) continue;
+            questionResults.Add(new QuestionResult
             {
-                questionResults.Add(new QuestionResult
-                {
-                    Question = questions[i],
-                    UserAnswerIndices = new(),
-                    IsCorrect = false
-                });
-            }
+                Question = questions[i],
+                UserAnswerIndices = new(),
+                IsCorrect = false
+            });
         }
         showResults = true;
         _ = SaveQuizResultAsync();
