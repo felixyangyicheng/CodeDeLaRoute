@@ -73,7 +73,12 @@
     </MudButtonGroup>
 </div>
 
-@if (filteredQuestions.Count == 0)
+@if (loading)
+{
+    <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="my-8" />
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="text-center">Chargement de la banque de questions…</MudText>
+}
+else if (filteredQuestions.Count == 0)
 {
     <MudPaper Class="pa-8 mt-4 text-center" Elevation="2" Style="border-radius:16px;">
         <MudIcon Icon="@Icons.Material.Filled.SearchOff" Style="font-size:4rem; color: var(--mud-palette-text-disabled);" />
@@ -195,6 +200,7 @@ else
 @code {
     private List<Question> allQuestions = new();
     private List<Question> filteredQuestions = new();
+    private bool loading = true;
     private List<string> categories = new();
     private string? selectedCategory;
     private DifficultyLevel? selectedDifficulty;
@@ -229,10 +235,12 @@ else
 
     private async Task LoadQuestionsAsync(string v)
     {
+        loading = true;
         allQuestions = await QuestionService.GetAllQuestionsAsync(v);
         categories = await QuestionService.GetCategoriesAsync(v);
         InvalidateSpecCache();
         ApplyFilters();
+        loading = false;
     }
 
     private async Task SwitchToAuto() => await SwitchVehicle("auto");

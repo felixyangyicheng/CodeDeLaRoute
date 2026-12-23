@@ -77,14 +77,20 @@ public class QuestionService
             return cached;
 
         var baseQuestions = await GetQuestionsAsync(vehicle);
-        // 首次展开变体 + 预热 Termes 惰性缓存是纯 CPU 工作：放后台线程执行，
-        // 让出 UI 线程保持响应（弱设备首访术语页/测验页不再出现数秒冻结）。
-        var expanded = await Task.Run(() =>
+        // 首次展开变体 + 预热 Termes 是纯 CPU 工作。Blazor WASM 是单 JS 线程，
+        // Task.Run 无法并行 —— 用分片 + Task.Yield 协作让出事件循环，
+        // 保证加载期间页面仍可交互（进度条动画、点击不冻结）。
+        var expanded = new List<Question>(baseQuestions.Count * 5);
+        for (int i = 0; i < baseQuestions.Count; i++)
         {
-            var list = baseQuestions.SelectMany(q => _variantService.Expand(q, 5)).ToList();
-            foreach (var q in list) _ = q.Termes; // 预热，后续所有页面直接命中缓存
-            return list;
-        });
+            expanded.AddRange(_variantService.Expand(baseQuestions[i], 5));
+            if ((i & 7) == 7) await Task.Yield();
+        }
+        for (int i = 0; i < expanded.Count; i++)
+        {
+            _ = expanded[i].Termes; // 预热惰性缓存，后续所有页面直接命中
+            if ((i & 127) == 127) await Task.Yield();
+        }
         _expandedCache[vehicle] = expanded;
         return expanded;
     }
