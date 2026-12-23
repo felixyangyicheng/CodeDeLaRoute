@@ -7,6 +7,15 @@ namespace CodeDeLaRoute.Services;
 /// <summary>
 /// 题库服务：负责从 JSON 文件加载 Auto/Moto 题目，缓存到内存，
 /// 并通过 QuestionVariantService 将每道基础题扩展为最多 5 道变体题。
+///
+/// 分片策略（当前规模 = 4 文件 145KB，无需更细）：
+///  · 一个车型两个文件（base + supplement），GetQuestionsAsync 并行下载；
+///  · 只有被选中的车型才会触发下载（切 Moto 才拉 Moto 题库）。
+/// 扩容到官方量级（数千题/车型）时的演进路径：
+///  · 按 ETG 主题（L/C/R/M/D/P/N/E/S/U）切成 10 个小文件 + index.json 清单；
+///  · 考试模式按主题配额只下载所需主题（GetExamQuizAsync 的组卷单元就是主题）；
+///  · 术语/分类筛选同样可只热加载命中分片；_expandedCache 仍按车型聚合，接口不变。
+/// 触发阈值建议：单车型 JSON > 1MB（brotli 后 > 300KB）或首包下载时间明显 > WASM 启动时间时再拆。
 /// </summary>
 public class QuestionService
 {
