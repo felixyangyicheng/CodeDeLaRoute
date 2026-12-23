@@ -6,8 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- 单一版本源：ThisAssembly.Version 由此值生成，AppBar 徽章直接读取，
          不会再漂移（历史上徽章停在 v1.0 而实际已 v2.4.x）。发版只改这一行。 -->
-    <Version>2.4.8</Version>
-    <InformationalVersion>2.4.8</InformationalVersion>
+    <Version>2.4.9</Version>
+    <InformationalVersion>2.4.9</InformationalVersion>
     <!-- 别让 SDK 往 InformationalVersion 追加 +git-sha（徽章要干净） -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>

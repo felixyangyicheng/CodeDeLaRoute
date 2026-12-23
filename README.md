@@ -181,6 +181,18 @@ CodeDeLaRoute/
 ---
 ## 📝 Journal des modifications / Changelog / 改动日志
 
+### v2.4.9 — Chasse aux performances, round 3 : démarrage, rendu, données, HTTP (2026-12-23)
+
+Derniers points perf identifiés après v2.4.8, un commit chacun :
+
+- 🔥 **P1 — Préchauffage à froid du pool de variantes** : l'accueil lance `QuestionService.WarmUpAsync` dès le premier rendu (et le pool moto au switch véhicule) ; l'expansion 290→~1450 (délais coopératifs, UI fluide) ne bloque plus la 1ʳᵉ navigation vers un quiz — mesuré : **143-178 ms** vers le quiz après préchauffage, contre plusieurs secondes de blocage auparavant
+- ⏱️ **P2 — Composant `QuizTimer`** : la heartbeat (500 ms examen / 1 s entraînement) ne re-rend + re-diff plus la carte entière (texte, 4 boutons, panneau 3D, barres) deux fois par seconde — seuls les deux chips et la barre de question se mettent à jour ; les timeouts remontent en événements `OnQuestionTimeout`/`OnGlobalTimeout`. `StateHasChanged` explicite ajouté au renvoi auto au bout de 1,5 s (masqué auparavant par le re-render global du tick). Vérifié : auto-avance à 20 s en CDP + audit 33/33
+- 🧬 **P3 — Désérialisation source-générée** (`AppJsonContext`) pour les 4 banques JSON : sous WASM, la réflexion STJ est dispropotionnellement lente ; le code généré compile le contrat (camelCase vérifié, énum string via attribut existant). Audit 33/33 confirme des banques identiques
+- ✂️ **P4 — Micro-opt de rendu** : la page Termes ne re-trie plus 30 chips à chaque frame (la liste du service est déjà triée + mise en cache) et calcule les totaux en une passe `HashSet` ; le Quiz pré-parse le paramètre `termes` une fois par `OnParametersSet` au lieu de 5× `Split()` par frame. Sémantique étiquettes/compteurs revérifiée en headless
+- 🌐 **P5 — En-têtes de cache Cloudflare** : le glob `/*.png` ne franchit pas les `/` → les sous-arbres `/img/*` et `/fonts/*` n'avaient aucune règle ; `/_content/*` ne couvrait que MudBlazor (le `QuickGrid.razor.js` lazy n'était pas épinglé) ; ajout immutable pour `.dat`/JSON à empreinte, 30 j pour images locales et polices
+
+Régressions : 67/67 tests unitaires, audit navigation 33/33, smokes examen (auto-avance 20 s) / quiz complet / termes-compteurs / démarrage à chaud tous verts.
+
 ### v2.4.8 — Finitions iOS + sécurité du contenu des variantes (2026-12-23)
 
 - 📱 **iOS standalone** — 16 `apple-touch-startup-image` (générées par `tools/_gen-ios-assets.py`, préchargées par le SW) : plus de flash blanc au lancement depuis l'écran d'accueil iOS ; icône `apple-touch-icon.png` opaque de taille pleine
