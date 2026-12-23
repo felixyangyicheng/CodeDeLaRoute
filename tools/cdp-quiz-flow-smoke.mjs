@@ -1,4 +1,4 @@
-// _cdp-review.mjs — 验证答题→结果页→「Voir le détail」回顾区正常
+﻿// tools/cdp-quiz-flow-smoke.mjs â€” éªŒè¯ç­”é¢˜â†’ç»“æžœé¡µâ†’ã€ŒVoir le dÃ©tailã€å›žé¡¾åŒºæ­£å¸¸
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -29,10 +29,10 @@ const cmd = (method, params = {}, t = 4000) => new Promise(res => {
 const ev = async expr => { const r = await cmd('Runtime.evaluate', { expression: expr, returnByValue: true }); return r.timeout ? 'BLOCKED' : (r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description); };
 await cmd('Runtime.enable'); await cmd('Page.enable');
 
-// 答完 5 题（单选自动跳题；多选点 Valider）
+// ç­”å®Œ 5 é¢˜ï¼ˆå•é€‰è‡ªåŠ¨è·³é¢˜ï¼›å¤šé€‰ç‚¹ Validerï¼‰
 for (let n = 0; n < 25; n++) {
   const s = await ev(`(()=>{if(/CORRECTES/.test(document.body.innerText))return 'RESULTS';` +
-    `const nx=[...document.querySelectorAll('.mud-button-root')].find(x=>{const t=x.innerText.trim().toUpperCase();return t.startsWith('SUIVANTE')||t.includes('RÉSULTATS');});if(nx){nx.click();return 'next';}` +
+    `const nx=[...document.querySelectorAll('.mud-button-root')].find(x=>{const t=x.innerText.trim().toUpperCase();return t.startsWith('SUIVANTE')||t.includes('RÃ‰SULTATS');});if(nx){nx.click();return 'next';}` +
     `const val=[...document.querySelectorAll('.mud-button-root')].find(x=>x.innerText.includes('VALIDER'));` +
     `const opts=[...document.querySelectorAll('.mud-button-root')].filter(x=>/^[A-D]\\s/.test(x.innerText));` +
     `if(val){const un=opts.find(o=>!o.className.includes('filled'));if(un){un.click();return 'pick';}val.click();return 'validated';}` +
@@ -41,10 +41,10 @@ for (let n = 0; n < 25; n++) {
   if (s === 'RESULTS') break;
   await sleep(1200);
 }
-// 展开回顾
+// å±•å¼€å›žé¡¾
 await ev(`(()=>{const b=[...document.querySelectorAll('.mud-button-root')].find(x=>x.innerText.toUpperCase().includes('VOIR LE'));if(b){b.click();return 'opened';}return 'no button';})()`);
 await sleep(1500);
-const review = await ev(`(()=>{const t=document.body.innerText;return JSON.stringify({has1:/\\b1\\./.test(t),has2:/\\b2\\./.test(t),has5:/\\b5\\./.test(t),explications:(t.match(/💡/g)||[]).length,sample:t.slice(t.indexOf('CORRECTES'),t.indexOf('CORRECTES')+40).replace(/\\n/g,' ')})})()`);
+const review = await ev(`(()=>{const t=document.body.innerText;return JSON.stringify({has1:/\\b1\\./.test(t),has2:/\\b2\\./.test(t),has5:/\\b5\\./.test(t),explications:(t.match(/ðŸ’¡/g)||[]).length,sample:t.slice(t.indexOf('CORRECTES'),t.indexOf('CORRECTES')+40).replace(/\\n/g,' ')})})()`);
 console.log('[review]', review);
 console.log('[crit errors]', crit.length);
 ws.close(); edge.kill('SIGKILL'); process.exit(0);
