@@ -200,6 +200,9 @@ Améliorations listées après v2.4.6, implémentées une par une (1 commit chac
 13. 🏷️ **Version à source unique** : `<Version>` du csproj → `AppInfo.Version` lu par la puce de l'AppBar (la badge avait dérivé à « v1.0 » pendant des mois)
 14. 🧪 **+3 tests bunit** verrouillant le correctif de pagination : 100 entrées ⇒ exactement 10 lignes + « Page 1 of 10 » ; piège documenté : QuickGrid exige le JSInterop Loose de bunit (import du module JS)
 15. 🧮 **ForceEndQuiz** : dédup par HashSet d'ids au lieu du scan `Any()` O(n²)
+16. 🚀 **Raccourcis PWA** — 4 entrées launcher/desktop dans le manifest (Examen Auto, Examen Moto, Quiz, Termes), url relatives compatibles racine + sous-chemin
+17. 📴 **Bandeau hors-ligne** — écoute online/offline pontée vers le layout (DotNetObjectReference), bandeau ambre `role=alert` tant que déconnecté ; le cache + localStorage continuent de fonctionner
+18. 🔔 **Snackbar « nouvelle version »** — `controllerchange` détecte la prise de contrôle d'un SW freshly-installé pendant une session ouverte → invitation « Recharger » (aucune nuisance à la 1ʳᵉ visite : base controller null) ; aller-retour API 9.4 documenté dans le commit
 
 Régressions : 64/64 tests unitaires, audit navigation 33/33, smokes quiz/étude/thème/h1/preload/lazy tous verts, PWA offline revérifié sur le build publié.
 
