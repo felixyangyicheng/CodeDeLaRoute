@@ -18,6 +18,10 @@ public class QuestionService
     private readonly Dictionary<string, List<Question>> _expandedCache = new();
     /// <summary>车辆类型 → 可用术语及题数（缓存）</summary>
     private readonly Dictionary<string, List<(string Code, string Name, string Icon, int Count)>> _termesCache = new();
+    /// <summary>车辆类型 → ETG 主题池（GroupBy 只做一次，供考试组卷复用）</summary>
+    private readonly Dictionary<string, Dictionary<string, List<Question>>> _themePoolsCache = new();
+    /// <summary>车辆类型 → 分类名列表（去重排序缓存）</summary>
+    private readonly Dictionary<string, List<string>> _categoriesCache = new();
 
     /// <summary>JSON 反序列化选项：属性名不区分大小写</summary>
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -48,13 +52,19 @@ public class QuestionService
             return cached;
 
         var baseFile = vehicle == "moto" ? "data/questions_moto.json" : "data/questions.json";
-        var questions = await _http.GetFromJsonAsync<List<Question>>(baseFile, JsonOptions)
-                        ?? new List<Question>();
-
         var suppFile = vehicle == "moto" ? "data/questions_moto_supplement.json" : "data/questions_auto_supplement.json";
+
+        // 两份题库并行下载（此前串行两次 HTTP 往返，冷启动首屏多等一个 RTT）
+        var baseTask = _http.GetFromJsonAsync<List<Question>>(baseFile, JsonOptions);
+        var suppTask = _http.GetFromJsonAsync<List<Question>>(suppFile, JsonOptions);
+        // 预观察补充题的失败：基础题先抛时避免 UnobservedTaskException
+        _ = suppTask.ContinueWith(static t => _ = t.Exception,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously);
+
+        var questions = await baseTask ?? new List<Question>();
         try
         {
-            var supplement = await _http.GetFromJsonAsync<List<Question>>(suppFile, JsonOptions);
+            var supplement = await suppTask;
             if (supplement != null)
                 questions.AddRange(supplement);
         }
@@ -101,8 +111,12 @@ public class QuestionService
     /// <param name="vehicle">车辆类型："auto" 或 "moto"</param>
     public async Task<List<string>> GetCategoriesAsync(string vehicle = "auto")
     {
+        if (_categoriesCache.TryGetValue(vehicle, out var cached))
+            return cached;
         var questions = await GetQuestionsAsync(vehicle);
-        return questions.Select(q => q.Category).Distinct().OrderBy(c => c).ToList();
+        var cats = questions.Select(q => q.Category).Distinct().OrderBy(c => c).ToList();
+        _categoriesCache[vehicle] = cats;
+        return cats;
     }
 
     /// <summary>
@@ -111,9 +125,52 @@ public class QuestionService
     /// <param name="vehicle">车辆类型："auto" 或 "moto"</param>
     public List<string> GetCategories(string vehicle = "auto")
     {
-        return _cache.TryGetValue(vehicle, out var questions)
-            ? questions.Select(q => q.Category).Distinct().OrderBy(c => c).ToList()
-            : new List<string>();
+        if (_categoriesCache.TryGetValue(vehicle, out var cached))
+            return cached;
+        if (_cache.TryGetValue(vehicle, out var questions))
+        {
+            var cats = questions.Select(q => q.Category).Distinct().OrderBy(c => c).ToList();
+            _categoriesCache[vehicle] = cats;
+            return cats;
+        }
+        return new List<string>();
+    }
+
+    /// <summary>
+    /// 均匀随机抽取 count 道题（部分 Fisher–Yates，O(n)）。
+    /// 取代 OrderBy(_ => random).Take(count)：后者为 1450 题各生成随机键并全排序 O(n log n)，
+    /// 只为取前 ≤80 个。结果顺序已是随机洗牌序。
+    /// </summary>
+    private List<Question> PickRandom(IReadOnlyList<Question> pool, int count)
+    {
+        int take = Math.Min(count, pool.Count);
+        if (take <= 0) return new List<Question>();
+        if (take == pool.Count)
+        {
+            var all = new List<Question>(pool);
+            ShuffleInPlace(all);
+            return all;
+        }
+        var idx = new int[pool.Count];
+        for (int i = 0; i < idx.Length; i++) idx[i] = i;
+        var result = new List<Question>(take);
+        for (int k = 0; k < take; k++)
+        {
+            int j = _random.NextInteger<int>(k, idx.Length);
+            (idx[k], idx[j]) = (idx[j], idx[k]);
+            result.Add(pool[idx[k]]);
+        }
+        return result;
+    }
+
+    /// <summary>Fisher–Yates 原地洗牌。</summary>
+    private void ShuffleInPlace(List<Question> list)
+    {
+        for (int i = list.Count - 1; i > 0; i--)
+        {
+            int j = _random.NextInteger<int>(0, i + 1);
+            (list[i], list[j]) = (list[j], list[i]);
+        }
     }
 
     /// <summary>
@@ -126,7 +183,7 @@ public class QuestionService
     {
         var pool = await GetExpandedAsync(vehicle);
         var expanded = category != null ? pool.Where(q => q.Category == category).ToList() : pool;
-        return expanded.OrderBy(_ => _random.NextInteger<int>()).Take(Math.Min(count, expanded.Count)).ToList();
+        return PickRandom(expanded, count);
     }
 
     /// <summary>
@@ -141,9 +198,7 @@ public class QuestionService
             .Where(q => q.Termes.Contains(termeCode))
             .ToList();
 
-        return expanded.Count == 0
-            ? new List<Question>()
-            : expanded.OrderBy(_ => _random.NextInteger<int>()).Take(Math.Min(count, expanded.Count)).ToList();
+        return PickRandom(expanded, count);
     }
 
     /// <summary>
@@ -156,9 +211,7 @@ public class QuestionService
             .Where(q => q.Termes.Any(t => codeSet.Contains(t)))
             .ToList();
 
-        return expanded.Count == 0
-            ? new List<Question>()
-            : expanded.OrderBy(_ => _random.NextInteger<int>()).Take(Math.Min(count, expanded.Count)).ToList();
+        return PickRandom(expanded, count);
     }
 
     /// <summary>
@@ -195,17 +248,18 @@ public class QuestionService
     public async Task<List<Question>> GetExamQuizAsync(string vehicle = "auto")
     {
         var pool = await GetExpandedAsync(vehicle);
-        var expanded = pool
-            .GroupBy(q => q.ThemeCode)
-            .ToDictionary(g => g.Key, g => g.ToList());
+        if (!_themePoolsCache.TryGetValue(vehicle, out var expanded))
+        {
+            expanded = pool.GroupBy(q => q.ThemeCode).ToDictionary(g => g.Key, g => g.ToList());
+            _themePoolsCache[vehicle] = expanded;
+        }
 
         var result = new List<Question>();
         foreach (var (code, name, quota, icon) in EtgThemes.All)
         {
             if (expanded.TryGetValue(code, out var themePool) && themePool.Count > 0)
             {
-                var taken = themePool.OrderBy(_ => _random.NextInteger<int>()).Take(Math.Min(quota, themePool.Count)).ToList();
-                result.AddRange(taken);
+                result.AddRange(PickRandom(themePool, quota));
             }
         }
 
@@ -214,15 +268,12 @@ public class QuestionService
         {
             var remaining = EtgThemes.TotalQuestions - result.Count;
             var usedIds = result.Select(q => q.Id).ToHashSet();
-            var fillers = pool
-                .Where(q => !usedIds.Contains(q.Id))
-                .OrderBy(_ => _random.NextInteger<int>())
-                .Take(remaining)
-                .ToList();
-            result.AddRange(fillers);
+            var fillers = pool.Where(q => !usedIds.Contains(q.Id)).ToList();
+            result.AddRange(PickRandom(fillers, remaining));
         }
 
-        return result.OrderBy(_ => _random.NextInteger<int>()).ToList();
+        ShuffleInPlace(result);
+        return result;
     }
 
     /// <summary>
@@ -236,7 +287,7 @@ public class QuestionService
             : baseQuestions;
 
         var expanded = source.SelectMany(q => _variantService.Expand(q, 5)).ToList();
-        return expanded.OrderBy(_ => _random.NextInteger<int>()).Take(Math.Min(count, expanded.Count)).ToList();
+        return PickRandom(expanded, count);
     }
 
     /// <summary>
