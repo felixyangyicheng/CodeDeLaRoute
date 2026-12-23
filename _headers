@@ -1,0 +1,58 @@
+# Cache rules for Blazor WebAssembly
+# NOTE : les patterns Cloudflare `*` ne traversent PAS les `/` — d'où les règles
+# explicites /img/* et /fonts/* (l'ancienne règle /*.png ne couvrait jamais img/*.png).
+
+# WebAssembly files and .NET DLLs — long cache (fingerprinted)
+/_framework/*.wasm
+  Cache-Control: public, max-age=31536000, immutable
+
+/_framework/*.dat
+  Cache-Control: public, max-age=31536000, immutable
+
+/_framework/*.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/_framework/*.dll
+  Cache-Control: public, max-age=31536000, immutable
+
+/_framework/*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+# Static assets — medium cache
+/css/*
+  Cache-Control: public, max-age=604800
+
+/data/*
+  Cache-Control: public, max-age=86400
+
+# Razor class library assets (MudBlazor, QuickGrid…) — fingerprinted by the build
+/_content/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Question images (local, content-named — stable; SW keeps them fresh offline anyway)
+/img/*
+  Cache-Control: public, max-age=2592000
+
+# Self-hosted fonts (variable Inter, replaced only on rebuild)
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+# Images — long cache
+/*.png
+  Cache-Control: public, max-age=2592000
+
+/*.svg
+  Cache-Control: public, max-age=2592000
+
+/*.ico
+  Cache-Control: public, max-age=2592000
+
+# HTML and service worker — no cache
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/service-worker.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/manifest.json
+  Cache-Control: public, max-age=86400

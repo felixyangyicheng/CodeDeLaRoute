@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Code de la Route - Entraînement</title>
+    <meta name="description" content="Application d'entraînement au Code de la Route français — Auto & Moto. Questions à choix unique et multiple, mode examen chronométré, suivi de progression." />
+    <base href="/" />
+    <link href="_framework/dotnet.pmrooo9rxf.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-4WkNrYdXmkx9lVeZg0ZzlSGO3IoDgcdNOKxl3saMvx4=" />
+    <script>
+        // Boot anti-flash du thème clair/sombre : lit la préférence (localStorage, sinon
+        // prefers-color-scheme) AVANT le premier paint, pose html[data-theme] (chargement
+        // initial, barres de défilement) et expose les helpers utilisés par MainLayout.
+        window.__cdrIsDark = function () { return document.documentElement.dataset.theme !== 'light'; };
+        window.__cdrSetTheme = function (mode) {
+            document.documentElement.dataset.theme = mode === 'light' ? 'light' : 'dark';
+            try { localStorage.setItem('cdlr_theme', mode === 'light' ? 'light' : 'dark'); } catch (e) { /* mode privé */ }
+        };
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem('cdlr_theme'); } catch (e) { }
+            var dark = saved ? saved === 'dark'
+                : !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        })();
+    </script>
+    <link href="css/fonts.css" rel="stylesheet" />
+    <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/app.css" />
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <!-- iOS standalone : splash images = pas de flash blanc au lancement (generees par tools/_gen-ios-assets.py) -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-750x1334.png" width="750" height="1334" media="(device-width: 375pt) and (device-height: 667pt) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />  <!-- iPhone SE2/8 -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-1125x2436.png" width="1125" height="2436" media="(device-width: 375pt) and (device-height: 812pt) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />  <!-- iPhone X/XS/11Pro/12mini -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-828x1792.png" width="828" height="1792" media="(device-width: 414pt) and (device-height: 896pt) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />  <!-- iPhone XR/11/SE3 -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-1242x2688.png" width="1242" height="2688" media="(device-width: 414pt) and (device-height: 896pt) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />  <!-- iPhone XS Max/11Pro Max -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-1170x2532.png" width="1170" height="2532" media="(device-width: 390pt) and (device-height: 844pt) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />  <!-- iPhone 12/13 Pro -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-1284x2778.png" width="1284" height="2778" media="(device-width: 428pt) and (device-height: 926pt) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />  <!-- iPhone 12/13 Pro Max -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-1179x2556.png" width="1179" height="2556" media="(device-width: 393pt) and (device-height: 852pt) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />  <!-- iPhone 14-16 Pro -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-1290x2796.png" width="1290" height="2796" media="(device-width: 430pt) and (device-height: 932pt) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />  <!-- iPhone 14/15 Pro Max, 16 Plus/Pro Max -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-1536x2048.png" width="1536" height="2048" media="(device-width: 768pt) and (device-height: 1024pt) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />  <!-- iPad 9.7 -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-1620x2160.png" width="1620" height="2160" media="(device-width: 810pt) and (device-height: 1080pt) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />  <!-- iPad 10.2 -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-1668x2388.png" width="1668" height="2388" media="(device-width: 834pt) and (device-height: 1194pt) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />  <!-- iPad 11 / Pro 11 -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-2048x2732.png" width="2048" height="2732" media="(device-width: 1024pt) and (device-height: 1366pt) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />  <!-- iPad Pro 12.9 -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-2048x1536.png" width="2048" height="1536" media="(device-width: 1024pt) and (device-height: 768pt) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />  <!-- iPad 9.7 -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-2160x1620.png" width="2160" height="1620" media="(device-width: 1080pt) and (device-height: 810pt) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />  <!-- iPad 10.2 -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-2388x1668.png" width="2388" height="1668" media="(device-width: 1194pt) and (device-height: 834pt) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />  <!-- iPad 11 / Pro 11 -->
+    <link rel="apple-touch-startup-image" href="img/ios/apple-touch-startup-image-2732x2048.png" width="2732" height="2048" media="(device-width: 1366pt) and (device-height: 1024pt) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />  <!-- iPad Pro 12.9 -->
+    <meta name="theme-color" content="#6366f1" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CodeRoute" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <link href="CodeDeLaRoute.styles.css" rel="stylesheet" />
+    <script type="importmap">{
+  "imports": {
+    "./_framework/dotnet.native.js": "./_framework/dotnet.native.hg5lcwg882.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.pmrooo9rxf.js",
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.fercakzhxo.js"
+  },
+  "scopes": {},
+  "integrity": {
+    "./_framework/dotnet.js": "sha256-4WkNrYdXmkx9lVeZg0ZzlSGO3IoDgcdNOKxl3saMvx4=",
+    "./_framework/dotnet.native.hg5lcwg882.js": "sha256-H+UlSJDK6ZatKjd56h3JkXcIbHwk/H3KBjAWJj8FIK0=",
+    "./_framework/dotnet.native.js": "sha256-H+UlSJDK6ZatKjd56h3JkXcIbHwk/H3KBjAWJj8FIK0=",
+    "./_framework/dotnet.pmrooo9rxf.js": "sha256-4WkNrYdXmkx9lVeZg0ZzlSGO3IoDgcdNOKxl3saMvx4=",
+    "./_framework/dotnet.runtime.fercakzhxo.js": "sha256-SWBvbz2Sapru4MHIQDQvgpCXMz/7+bxD3rmVYDdD9S0=",
+    "./_framework/dotnet.runtime.js": "sha256-SWBvbz2Sapru4MHIQDQvgpCXMz/7+bxD3rmVYDdD9S0="
+  }
+}</script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="loading-screen">
+            <div class="loading-spinner"></div>
+            <p>Chargement...</p>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="." class="reload">Reload</a>
+        <span class="dismiss">🗙</span>
+    </div>
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    <script src="_framework/blazor.webassembly.js"></script>
+
+    <!-- Register service worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            // scope './' : résout « / » sur domaine racine (Cloudflare) ET « /CodeDeLaRoute/ »
+            // en chemin de projet (GitHub Pages) — « scope: '/' » échouait en SecurityError sur GH Pages.
+            navigator.serviceWorker.register('service-worker.js', { scope: './' })
+                .then(registration => {
+                    console.log('[PWA] Service worker registered:', registration.scope);
+                })
+                .catch(error => {
+                    console.error('[PWA] Service worker registration failed:', error);
+                });
+        }
+    </script>
+
+    <script>
+        // Bandeau hors-ligne : écoute online/offline et notifie le circuit Blazor
+        // (MainLayout expose OnNetStatus via DotNetObjectReference).
+        window.__cdrWatchNet = function (dotRef) {
+            var fire = function () { dotRef.invokeMethodAsync('OnNetStatus', navigator.onLine); };
+            window.addEventListener('online', fire);
+            window.addEventListener('offline', fire);
+            window.__cdrNetDebug = fire;   // test CDP : force l'état courant
+            // test CDP : force une valeur arbitraire (setOfflineMode ne modifie pas
+            // navigator.onLine en headless, on injecte l'état directement)
+            window.__cdrNetForce = function (online) { dotRef.invokeMethodAsync('OnNetStatus', !!online); };
+            fire();                        // état initial
+        };
+    </script>
+
+    <script>
+        // Préchauffage du module 3D : import en tâche de fond après le démarrage,
+        // pour que le premier panneau « Simulation 3D » s'affiche sans attendre le
+        // téléchargement/parse de three.js (~200Ko). Le Scene3D.razor réutilise la même
+        // URL → le module map du navigateur déduplique, aucun double chargement.
+        (function () {
+            var warm = function () { try { import('./js/three-scenes.js').catch(function () { }); } catch (e) { } };
+            if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 8000 });
+            else setTimeout(warm, 4000);
+        })();
+    </script>
+
+    <script>
+        // Préchargement de l'image de la question suivante : appelée par Quiz/Study via
+        // interop après chaque réponse → l'image (déjà locale, cf. wwwroot/img) arrive
+        // pendant que l'utilisateur lit l'explication, plus de trou visuel au changement.
+        window.__cdrPreloadImage = function (url) {
+            try {
+                if (!url || url.indexOf('data:') === 0) return;
+                var old = document.querySelector('link[data-cdr-preload]');
+                if (old) old.parentNode.removeChild(old);
+                var l = document.createElement('link');
+                l.rel = 'preload'; l.as = 'image'; l.href = url;
+                l.setAttribute('data-cdr-preload', '1');
+                document.head.appendChild(l);
+            } catch (e) { /* head indisponible */ }
+        };
+    </script>
+
+    <script>
+        // Notifie Blazor quand un NOUVEAU service worker prend le contrôle (déploiement
+        // survenu onglet ouvert) → MainLayout affiche un snackbar « recharger ».
+        // base === null = première visite (contrôleur pas encore né) : pas de notif.
+        // Défini ICI (synchrone, avant Blazor) plutôt que dans register().then : course finie.
+        window.__cdrSwNotify = function (dotRef) {
+            var base = navigator.serviceWorker.controller;
+            var fired = false;
+            var notify = function () {
+                if (fired || !base) return;
+                var cur = navigator.serviceWorker.controller;
+                if (cur && cur !== base) { fired = true; dotRef.invokeMethodAsync('OnSwUpdated'); }
+            };
+            navigator.serviceWorker.addEventListener('controllerchange', notify);
+            window.__cdrSwDebug = function () {   // test CDP : force la notification
+                if (!fired && dotRef) { fired = true; dotRef.invokeMethodAsync('OnSwUpdated'); }
+            };
+        };
+    </script>
+
+    <script>
+        // Watchdog de démarrage : si l'écran « Chargement... » est toujours affiché après 15 s
+        // (HTML/empreintes périmés venus d'un cache ancien → ressources 404), recharger une fois
+        // en contournant le cache HTTP grâce à un paramètre anti-cache.
+        (function () {
+            var KEY = 'cdr-boot-reload-ts';
+            setTimeout(function () {
+                try {
+                    var app = document.getElementById('app');
+                    if (!app || !app.querySelector('.loading-spinner')) return; // Blazor a démarré
+                    var last = Number(sessionStorage.getItem(KEY) || 0);
+                    if (Date.now() - last < 60000) return; // déjà rechargé récemment : ne pas boucler
+                    sessionStorage.setItem(KEY, String(Date.now()));
+                    var url = new URL(window.location.href);
+                    url.searchParams.set('cb', Date.now().toString(36));
+                    window.location.replace(url.toString());
+                } catch (e) { /* sessionStorage indisponible (mode privé) : ne rien faire */ }
+            }, 15000);
+        })();
+    </script>
+</body>
+
+</html>
