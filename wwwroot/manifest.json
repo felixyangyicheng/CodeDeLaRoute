@@ -10,6 +10,36 @@
   "orientation": "any",
   "lang": "fr",
   "categories": ["education", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Examen blanc Auto (ETG)",
+      "short_name": "Examen Auto",
+      "description": "Simulation officielle : 40 questions, 30 minutes, 35/40 pour réussir",
+      "url": "quiz?exam=true&vehicle=auto",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Examen blanc Moto (ETM)",
+      "short_name": "Examen Moto",
+      "description": "Simulation de l'épreuve moto : 40 questions chronométrées",
+      "url": "quiz?exam=true&vehicle=moto",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Quiz rapide (10 questions)",
+      "short_name": "Quiz",
+      "description": "Quiz aléatoire de 10 questions, toutes catégories",
+      "url": "quiz?count=10&vehicle=auto",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Exercices par termes",
+      "short_name": "Termes",
+      "description": "Entraînement ciblé par termes du Code (vitesse, priorité…)",
+      "url": "termes",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
   "icons": [
     {
       "src": "favicon.svg",
