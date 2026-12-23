@@ -181,6 +181,13 @@ CodeDeLaRoute/
 ---
 ## 📝 Journal des modifications / Changelog / 改动日志
 
+### v2.4.6 — Thème clair/sombre globally switchable (2026-12-23) / 全局亮暗色主题切换
+
+- 🌗 **Mode clair complet** — le `MudThemeProvider` était figé sur `IsDarkMode="true"` (la palette claire existait mais ne servait jamais). Déplacé dans `MainLayout` avec un **switch dans la barre d'app** (🌙/☀️) qui bascule toute l'application ; palette claire retravaillée (fonds slate-50/blancs, surfaces, dividers) dans `Services/Theme.cs`
+- 💾 **Persistance & système** : préférence stockée dans `localStorage('cdlr_theme')`, **suit `prefers-color-scheme` au premier lancement** ; un script de boot dans `index.html` pose `html[data-theme]` avant le premier paint → l'écran « Chargement... » ne flash jamais de la mauvaise couleur, et rechargement restaure le thème choisi
+- 🎨 **Couleurs dures → variables** : dégradés de titres (accueil + appbar) et fond du conteneur 3D suivent désormais `var(--mud-palette-*)` / `html[data-theme]` — vérifié en headless CDP : bg clair `rgb(248,250,252)` ↔ sombre `rgb(15,23,42)`, persisté, 0 exception (`tools/_cdp-theme-check.mjs`)
+- 🔧 **Perf mineures** : `Question.ThemeCode` memoized par instance (fini le switch recalculé à chaque GroupBy d'examen) ; puce de version obsolète `v1.0` → `v2.4.6`. Note : `MudImage.LazyLoading` n'existe plus dans MudBlazor 9.4 (analyser MUD0002) — le lazy-loading natif est géré par le composant
+
 ### v2.4.5 — Gel Statistiques corrigé (pagination QuickGrid cassée) (2026-12-23)
 
 - 🐛 **Gel à la bascule /termes → /statistics** — le `QuickGrid` de l'historique n'était pas relié à son `PaginationState` : les 100 lignes étaient rendues d'un coup (100 × MudChip + MudProgressCircular au lieu de 10), d'où 300-500 ms de rendu par visite et ~2 s au premier affichage. Mesuré par instrumentation CDP (profil : données seules — la navigation elle-même est à 4 ms)
