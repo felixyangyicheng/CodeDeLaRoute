@@ -181,6 +181,18 @@ CodeDeLaRoute/
 ---
 ## 📝 Journal des modifications / Changelog / 改动日志
 
+### v2.4.5 — Gel Statistiques corrigé (pagination QuickGrid cassée) (2026-12-23)
+
+- 🐛 **Gel à la bascule /termes → /statistics** — le `QuickGrid` de l'historique n'était pas relié à son `PaginationState` : les 100 lignes étaient rendues d'un coup (100 × MudChip + MudProgressCircular au lieu de 10), d'où 300-500 ms de rendu par visite et ~2 s au premier affichage. Mesuré par instrumentation CDP (profil : données seules — la navigation elle-même est à 4 ms)
+- 🔧 **Fix** : `Pagination="@paginationState"` (+ paginateur enfin visible, tri/fonctionnels, vérifiés en headless) ; cellules tableau et barres de catégories en HTML/SVG statiques au lieu de composants MudBlazor (rendement ×3 mesuré : warm 390→130 ms en headless) ; `GetStatsAndHistoryAsync()` — une seule lecture localStorage au lieu de deux
+- ⚡ **Optimisations générales (plan perf 1-6)** :
+  - `QuestionService` : les 2 JSON de questions sont téléchargés **en parallèle** (1 RTT de moins au premier chargement) ; tirage aléatoire en **Fisher–Yates partiel** O(n) au lieu de `OrderBy(random).Take` O(n log n) ; pools de thèmes ETG et liste des catégories **mis en cache** par véhicule
+  - `TermesGlossaire.ExtractTermes` : mots-clés **pré-minuscules une fois** au static ctor + boucle early-exit (fini les ~200 `ToLowerInvariant()` par question × 1450)
+  - `Quiz.razor` : en mode entraînement, le timer passe de 500 ms → 1000 ms avec re-rendu **uniquement quand la seconde affichée change** (la page entière n'est plus diffée 2×/s pour une puce qui bouge 1×/s)
+- 📱 **Service Worker réécrit** — chemins relatifs au scope (offline **cassé sur GitHub Pages /CodeDeLaRoute/** : les comparaisons absolues `/_framework/…` ne matchaient jamais) ; précache complet via `service-worker-assets.js` du build (sauf `.pdb`/`.map`) ; navigation network-first ; images externes (panneaux Wikimedia/Unsplash) et polices en **stale-while-revalidate**. Vérifié en headless : install → 97 entrées, **démarrage hors-ligne OK** (`transferSize: 0` sur tous les wasm), 0 erreur — `tools/_cdp-pwa-offline-test.mjs` + `_serve-publish.mjs`
+- 🧰 Smoke tests CDP réparés (fichiers écrits en double-encodage : les marqueurs `Mode Étude`/`RÉSULTATS` ne pouvaient jamais matcher) ; le marker d'attente est paramétrable selon la cible
+- 🧰 `tools/_cdp-stats-diag.mjs` / `_cdp-stats-final.mjs` / `_cdp-stats-paging.mjs` / `_cdp-quick-probe.mjs` : sonde de perf de transition + smoke test pagination/tri
+
 ### v2.4.3 — Performance de navigation (gels 10-50 s corrigés) (2026-12-23)
 
 - ⚡ **Gels au changement de page** — audit de navigation headless (CDP) : les transitions SPA bloquaient le fil principal 30-50 s. Causes : `QuestionService` recalculait `SelectMany(Expand)` de toute la banque dans 6 méthodes, et `GetAvailableTermesAsync` ré-évaluait le getter non-memoïsé `Question.Termes` 30×1400 = 42 000 fois
