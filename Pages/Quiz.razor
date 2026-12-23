@@ -27,7 +27,7 @@ else if (questions == null || questions.Count == 0)
 else if (showResults)
 {
     <QuizResults Results="questionResults" ExamMode="ExamMode" CorrectCount="correctCount"
-                 TotalQuestions="questions.Count" Duration="endTime - startTime"
+                 TotalQuestions="questions.Count" Duration="endTime"
                  OnRestart="RestartQuiz" OnHome="GoHome" />
 }
 else
@@ -193,10 +193,12 @@ else
     private bool showResults;
     private int correctCount;
     private List<QuestionResult> questionResults = new();
-    private DateTime startTime;
-    private DateTime endTime;
+    // 单调时钟：整场/每题计时不再受系统校时、夏令时切换影响（DateTime.Now 在
+    // DST 切换点会跳 ±1h，可能直接毁掉一场 30 分钟的模拟考试）
+    private readonly System.Diagnostics.Stopwatch _clock = new();
+    private TimeSpan endTime;
+    private TimeSpan questionStartElapsed;
     private double questionTimeLeft = EtgThemes.QuestionSeconds;
-    private DateTime questionStartTime;
     private System.Threading.Timer? timer;
 
     // 3D 场景可视化（three-scenes.js）
@@ -216,7 +218,7 @@ else
     private List<string> SelectedTermes => TermesParam?.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList() ?? new();
 
     private TimeSpan globalTimeLeft => ExamMode
-        ? TimeSpan.FromMinutes(EtgThemes.ExamMinutes) - (DateTime.Now - startTime)
+        ? TimeSpan.FromMinutes(EtgThemes.ExamMinutes) - _clock.Elapsed
         : TimeSpan.Zero;
     private bool GlobalTimeIsUp => ExamMode && globalTimeLeft <= TimeSpan.Zero;
     private bool QuestionTimeIsUp => ExamMode && questionTimeLeft <= 0 && !answered;
@@ -254,8 +256,9 @@ else
         selectedIndices = new();
         correctCount = 0;
         questionResults = new();
-        startTime = DateTime.Now;
-        questionStartTime = DateTime.Now;
+        _clock.Restart();
+        endTime = TimeSpan.Zero;
+        questionStartElapsed = TimeSpan.Zero;
         questionTimeLeft = EtgThemes.QuestionSeconds;
         lastShownSecond = -1;   // 重开局后芯片需立即恢复刷新
         UpdateScene();
@@ -293,7 +296,7 @@ else
                 _ = InvokeAsync(() =>
                 {
                     if (showResults) return;
-                    var shown = (int)(DateTime.Now - startTime).TotalSeconds;
+                    var shown = (int)_clock.Elapsed.TotalSeconds;
                     if (shown != lastShownSecond)
                     {
                         lastShownSecond = shown;
@@ -310,7 +313,7 @@ else
             {
                 if (ExamMode && !answered && !showResults)
                 {
-                    var elapsed = (DateTime.Now - questionStartTime).TotalSeconds;
+                    var elapsed = (_clock.Elapsed - questionStartElapsed).TotalSeconds;
                     questionTimeLeft = Math.Max(0, EtgThemes.QuestionSeconds - elapsed);
 
                     if (GlobalTimeIsUp) ForceEndQuiz();
@@ -354,7 +357,7 @@ else
     private void ForceEndQuiz()
     {
         if (showResults) return;
-        endTime = DateTime.Now;
+        endTime = _clock.Elapsed;
         timer?.Dispose();
 
         // Mark remaining unanswered questions as wrong
@@ -384,7 +387,7 @@ else
             CorrectAnswers = correctCount,
             WrongAnswers = questions.Count - correctCount,
             Details = questionResults,
-            Duration = endTime - startTime
+            Duration = endTime
         };
         var label = Vehicle == "moto" ? $"Moto: {Category ?? "Toutes"}" : Category;
         await StatsService.SaveResultAsync(result, label, questions.Count);
@@ -430,14 +433,14 @@ else
             currentIndex++;
             answered = false;
             selectedIndices = new();
-            questionStartTime = DateTime.Now;
+            questionStartElapsed = _clock.Elapsed;
             questionTimeLeft = EtgThemes.QuestionSeconds;
             UpdateScene();
             await PreloadNextImageAsync();
         }
         else
         {
-            endTime = DateTime.Now;
+            endTime = _clock.Elapsed;
             timer?.Dispose();
             showResults = true;
             await SaveQuizResultAsync();
@@ -500,7 +503,7 @@ else
                 ? $"{(int)cd.TotalMinutes:D2}:{cd.Seconds:D2}"
                 : "00:00";
         }
-        var elapsed = DateTime.Now - startTime;
+        var elapsed = _clock.Elapsed;
         return $"{(int)elapsed.TotalMinutes:D2}:{elapsed.Seconds:D2}";
     }
 
