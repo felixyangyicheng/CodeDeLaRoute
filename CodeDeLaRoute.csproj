@@ -37,4 +37,9 @@
     <PackageReference Include="MudBlazor" Version="9.4.0" />
   </ItemGroup>
 
+  <!-- 按需加载：QuickGrid 只有 /statistics 页用到，从启动包推迟到访问该页时再下载 -->
+  <ItemGroup>
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.AspNetCore.Components.QuickGrid.wasm" />
+  </ItemGroup>
+
 </Project>

@@ -1,7 +1,8 @@
 @implements IDisposable
 @inject NavigationManager Nav
+@inject Microsoft.AspNetCore.Components.WebAssembly.Services.LazyAssemblyLoader AssemblyLoader
 
-<Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+<Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)" OnNavigateAsync="OnNavigateAsync">
     <Found Context="routeData">
         @* Recovery boundary: une page qui plante (render/interop) affiche un panneau de
            reprise au lieu de tuer toute l'UI via #blazor-error-ui. Changement d'URL → Recover()
@@ -42,6 +43,22 @@
 
 @code {
     private ErrorBoundary? _pageBoundary;
+
+    /// <summary>QuickGrid 已标记为按需加载（csproj BlazorWebAssemblyLazyLoad），只有
+    /// /statistics 用到。在 Router 导航钩子中加载 = 页面组件实例化之前程序集必已就位
+    /// （页面渲染方法整体 JIT，OnInitializedAsync 内加载会晚于首帧类型解析）。</summary>
+    private static bool quickGridLoaded;
+
+    private async Task OnNavigateAsync(Microsoft.AspNetCore.Components.Routing.NavigationContext args)
+    {
+        if (quickGridLoaded || !args.Path.Equals("statistics", StringComparison.OrdinalIgnoreCase))
+            return;
+        await AssemblyLoader.LoadAssembliesAsync(QuickGridAssemblies);
+        args.CancellationToken.ThrowIfCancellationRequested();   // 期间又导航了则放弃本次
+        quickGridLoaded = true;
+    }
+
+    private static readonly string[] QuickGridAssemblies = ["Microsoft.AspNetCore.Components.QuickGrid.wasm"];
 
     protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
 
