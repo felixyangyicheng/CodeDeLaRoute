@@ -89,14 +89,16 @@
         @for (int i = 0; i < Results.Count; i++)
         {
             var qr = Results[i];
+            var qNum = i + 1; @* copies locales : ChildContent des composants est évaluée en différé *@
             var borderColor = qr.IsCorrect ? "var(--mud-palette-success)" : "var(--mud-palette-error)";
             <MudPaper Class="pa-4 mb-3 text-left" Elevation="1"
                       Style="@($"border-radius:12px; border-left: 4px solid {borderColor};")">
-                <MudText Typo="Typo.subtitle1" Style="font-weight:600;">@(i+1). @qr.Question.Text</MudText>
+                <MudText Typo="Typo.subtitle1" Style="font-weight:600;">@qNum. @qr.Question.Text</MudText>
                 @for (int j = 0; j < qr.Question.Options.Count; j++)
                 {
                     var wasSelected = qr.UserAnswerIndices.Contains(j);
                     var isCorrectOpt = qr.Question.CorrectAnswerIndices.Contains(j);
+                    var optText = qr.Question.Options[j];
                     var icon = wasSelected && isCorrectOpt ? Icons.Material.Filled.CheckCircle
                              : wasSelected && !isCorrectOpt ? Icons.Material.Filled.Cancel
                              : isCorrectOpt ? Icons.Material.Filled.RadioButtonUnchecked
@@ -110,7 +112,7 @@
                         <MudText Typo="Typo.body2"
                                  Style="@(isCorrectOpt ? "font-weight:600;" : "")"
                                  Color="@clr">
-                            @qr.Question.Options[j]
+                            @optText
                         </MudText>
                     </div>
                 }

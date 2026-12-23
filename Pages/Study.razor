@@ -148,13 +148,14 @@ else
             @for (int i = 0; i < q.Options.Count; i++)
             {
                 var isCorrect = q.CorrectAnswerIndices.Contains(i);
+                var optText = q.Options[i]; @* copie locale : la ChildContent de MudText est différée *@
                 <MudPaper Class="pa-3 d-flex align-center gap-3" Elevation="(isCorrect ? 2 : 0)"
                           Style="@($"border-radius:12px; border: 2px solid {(isCorrect ? "var(--mud-palette-success)" : "var(--mud-palette-divider)")}; background: {(isCorrect ? "color-mix(in srgb, var(--mud-palette-success) 8%, transparent)" : "transparent")};")">
                     <MudIcon Icon="@(isCorrect ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.RadioButtonUnchecked)"
                              Color="@(isCorrect ? Color.Success : Color.Default)"
                              Size="Size.Medium" />
                     <MudText Typo="Typo.body1" Style="@(isCorrect ? "font-weight:600; color: var(--mud-palette-success);" : "")">
-                        @q.Options[i]
+                        @optText
                     </MudText>
                     @if (isCorrect)
                     {
