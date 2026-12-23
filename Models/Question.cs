@@ -15,8 +15,10 @@ public class Question
     public string? ImageUrl { get; set; }
     /// <summary>题目分类（如 Signalisation、Priorité 等）</summary>
     public string Category { get; set; } = string.Empty;
-    /// <summary>官方 ETG 主题代码（L, C, R, M, D, P, N, E, S, U），从 Category 自动映射</summary>
-    public string ThemeCode => MapToThemeCode(Category);
+    /// <summary>官方 ETG 主题代码（L, C, R, M, D, P, N, E, S, U），从 Category 自动映射（每实例 memoize）</summary>
+    public string ThemeCode => _themeCode ??= MapToThemeCode(Category);
+
+    private string? _themeCode;
     /// <summary>选项列表（通常 2-4 个）</summary>
     public List<string> Options { get; set; } = new();
     /// <summary>
