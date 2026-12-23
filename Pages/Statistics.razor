@@ -60,12 +60,11 @@ else
     <MudPaper Class="pa-4 mb-6" Elevation="1" Style="border-radius:16px;">
         @foreach (var cat in stats.CategoryStats)
         {
-            var scoreColor = cat.AverageScore >= 80 ? Color.Success : cat.AverageScore >= 50 ? Color.Warning : Color.Error;
             <div class="d-flex align-center mb-3">
                 <MudText Typo="Typo.body2" Style="min-width:160px; font-weight:600;">@CategoryIcons.Get(cat.Category) @cat.Category</MudText>
-                <div style="flex:1; margin: 0 12px;">
-                    <MudProgressLinear Color="@scoreColor" Value="@cat.AverageScore" Size="Size.Small"
-                                       Style="border-radius:8px;" />
+                @* A/B-TEMP: 纯 HTML 进度条，替代 MudProgressLinear *@
+                <div style="flex:1; margin: 0 12px; height:8px; border-radius:8px; background:var(--mud-palette-divider); overflow:hidden;">
+                    <div style="height:100%; border-radius:8px; width:@($"{cat.AverageScore:0.#}%"); background:@(cat.AverageScore >= 80 ? "var(--mud-palette-success)" : cat.AverageScore >= 50 ? "var(--mud-palette-warning)" : "var(--mud-palette-error)");"></div>
                 </div>
                 <MudText Typo="Typo.body2" Style="min-width: 60px; text-align:right; font-weight:600;">
                     @($"{cat.AverageScore:0.#}%")
@@ -88,22 +87,23 @@ else
     </div>
 
     <MudPaper Class="pa-4" Elevation="1" Style="border-radius:16px; overflow:hidden;">
-        <Microsoft.AspNetCore.Components.QuickGrid.QuickGrid Items="@history.AsQueryable()" Class="quickgrid-table" Style="width:100%;">
+        <Microsoft.AspNetCore.Components.QuickGrid.QuickGrid Items="@history.AsQueryable()" Pagination="@paginationState" Class="quickgrid-table" Style="width:100%;">
             <Microsoft.AspNetCore.Components.QuickGrid.PropertyColumn Title="Date" Property="@(e => e.Date)" Format="{0:dd/MM/yyyy HH:mm}" Sortable="true" />
             <Microsoft.AspNetCore.Components.QuickGrid.TemplateColumn Title="Catégorie" Sortable="true" SortBy="@(GridSort<QuizHistoryEntry>.ByAscending(e => e.Category))">
                 <ChildContent>
-                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined"
-                             Color="@(context.Category == "Toutes" ? Color.Default : Color.Primary)">
-                        @CategoryIcons.Get(context.Category) @context.Category
-                    </MudChip>
+                    @* A/B-TEMP: 纯 span，替代 MudChip *@
+                    <span class="cdr-chip-static @(context.Category == "Toutes" ? "" : "cdr-chip-primary")">@CategoryIcons.Get(context.Category) @context.Category</span>
                 </ChildContent>
             </Microsoft.AspNetCore.Components.QuickGrid.TemplateColumn>
             <Microsoft.AspNetCore.Components.QuickGrid.TemplateColumn Title="Score" Sortable="true" SortBy="@(GridSort<QuizHistoryEntry>.ByDescending(e => e.Score))">
                 <ChildContent>
+                    @* A/B-TEMP: 纯 SVG 环形 + span，替代 MudProgressCircular/MudText *@
                     <div class="d-flex align-center gap-2">
-                        <MudProgressCircular Color="@GetScoreColor(context.Score)" Size="Size.Small"
-                                             Value="@context.Score" Style="width:36px; height:36px;" />
-                        <MudText Typo="Typo.body2" Style="font-weight:700;">@($"{context.Score:0.#}%")</MudText>
+                        <svg width="36" height="36" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="15" fill="none" stroke="var(--mud-palette-divider)" stroke-width="4" />
+                            <circle cx="18" cy="18" r="15" fill="none" stroke="@(context.Score >= 80 ? "var(--mud-palette-success)" : context.Score >= 50 ? "var(--mud-palette-warning)" : "var(--mud-palette-error)")" stroke-width="4" stroke-dasharray="94.25" stroke-dashoffset="@((94.25 * (1 - Math.Clamp(context.Score, 0, 100) / 100)).ToString("0.##"))" stroke-linecap="round" transform="rotate(-90 18 18)" />
+                        </svg>
+                        <span style="font-weight:700;">@($"{context.Score:0.#}%")</span>
                     </div>
                 </ChildContent>
             </Microsoft.AspNetCore.Components.QuickGrid.TemplateColumn>
@@ -128,8 +128,8 @@ else
 
     private async Task LoadDataAsync()
     {
-        stats = await StatsService.GetGlobalStatsAsync();
-        history = await StatsService.GetHistoryAsync();
+        // 一次 localStorage 读取同时得到统计与历史（此前是两次 JS 互操作 + 两次 JSON 反序列化）
+        (stats, history) = await StatsService.GetStatsAndHistoryAsync();
         history.Reverse(); // plus récent en premier
     }
 
@@ -142,7 +142,5 @@ else
     {
         Navigation.NavigateTo("");
     }
-    private Color GetScoreColor(double score) => score >= 80 ? Color.Success : score >= 50 ? Color.Warning : Color.Error;
-
     public void Dispose() { }
 }

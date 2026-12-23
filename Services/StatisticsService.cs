@@ -89,6 +89,21 @@ public class StatisticsService
     public async Task<GlobalStats> GetGlobalStatsAsync()
     {
         var history = await GetHistoryAsync();
+        return ComputeStats(history);
+    }
+
+    /// <summary>
+    /// 一次读取 localStorage，同时返回全局统计与历史列表（避免 Statistics 页两次 JS 互操作 + 两次反序列化）。
+    /// </summary>
+    public async Task<(GlobalStats Stats, List<QuizHistoryEntry> History)> GetStatsAndHistoryAsync()
+    {
+        var history = await GetHistoryAsync();
+        return (ComputeStats(history), history);
+    }
+
+    /// <summary>纯计算：从历史列表汇总全局统计（不触发 JS 互操作）。</summary>
+    public static GlobalStats ComputeStats(List<QuizHistoryEntry> history)
+    {
         if (history.Count == 0)
             return new GlobalStats();
 
