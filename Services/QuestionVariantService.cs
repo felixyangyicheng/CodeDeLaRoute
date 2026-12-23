@@ -26,6 +26,10 @@ public class QuestionVariantService
             return result;
         }
 
+        // 题目级豁免：语义脆弱的题（解析与具体数值/提问方向强绑定）不参与算法变体
+        if (baseQuestion.NoVariants)
+            return new List<Question> { baseQuestion };
+
         return GenerateVariants(baseQuestion, totalVariants);
     }
 
@@ -61,7 +65,10 @@ public class QuestionVariantService
                 variant.Category = baseQ.Category;
                 variant.Difficulty = baseQ.Difficulty;
                 variant.ImageUrl = baseQ.ImageUrl;
-                variant.Explanation = baseQ.Explanation;
+                // 策略已写入诚实标注的变体（否定/数值/角色）保留其说明；
+                // 否则沿用原题解析（乱序/干扰项替换不改变语义，解析仍然成立）
+                if (string.IsNullOrEmpty(variant.Explanation))
+                    variant.Explanation = baseQ.Explanation;
             }
         }
 
@@ -116,7 +123,10 @@ public class QuestionVariantService
         {
             Text = negatedText,
             Options = q.Options.ToList(),
-            CorrectAnswerIndices = newCorrect
+            CorrectAnswerIndices = newCorrect,
+            // 否定式翻转了正确答案 → 原题解析不再对应，诚实标注（GenerateVariants 不会再覆盖）
+            Explanation = "🔀 Variante « à l'envers » : on cherche la proposition FAUSSE. " +
+                          (string.IsNullOrWhiteSpace(q.Explanation) ? "" : $"(L'explication d'origine portait sur la question positive.)\n{q.Explanation}")
         };
     }
 
@@ -165,7 +175,9 @@ public class QuestionVariantService
         {
             Text = newText + " ?",
             Options = q.Options.ToList(),
-            CorrectAnswerIndices = q.CorrectAnswerIndices.ToList()
+            CorrectAnswerIndices = q.CorrectAnswerIndices.ToList(),
+            // 视角翻转后解析中的“vous”不再指答题人 → 加轻量提示
+            Explanation = "🔀 Variante « autre point de vue » : la question est posée du côté de l'autre usager.\n" + q.Explanation
         };
     }
 
@@ -200,7 +212,9 @@ public class QuestionVariantService
         {
             Text = q.Text + " (valeurs modifiées)",
             Options = newOptions,
-            CorrectAnswerIndices = q.CorrectAnswerIndices.ToList()
+            CorrectAnswerIndices = q.CorrectAnswerIndices.ToList(),
+            // 数值被 ±20 扰动，解析里引用的原始限速值可能对不上 → 诚实标注
+            Explanation = "🔀 Variante numérique : les valeurs ont été décalées — l'explication de la question d'origine peut ne plus coller chiffre pour chiffre.\n" + q.Explanation
         };
     }
 }

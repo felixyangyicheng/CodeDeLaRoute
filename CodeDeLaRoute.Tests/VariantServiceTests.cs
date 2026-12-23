@@ -89,7 +89,8 @@ public class VariantServiceTests
         {
             Assert.Equal(baseQ.Category, v.Category);
             Assert.Equal(baseQ.Difficulty, v.Difficulty);
-            Assert.Equal(baseQ.Explanation, v.Explanation);
+            // 解析一定包含原题解析正文（语义风险策略会在前面追加 🔀 诚实标注）
+            Assert.Contains(baseQ.Explanation, v.Explanation);
             Assert.Equal(baseQ.ImageUrl, v.ImageUrl);
         });
     }
@@ -111,5 +112,88 @@ public class VariantServiceTests
 
         var variants = Enumerable.Range(0, 100).SelectMany(_ => svc.Expand(q, 5));
         Assert.DoesNotContain(variants, v => v.Text.EndsWith("(valeurs modifiées)"));
+    }
+
+    [Fact]
+    public void NoVariants_flag_exempts_algorithmic_variants()
+    {
+        // 题目级豁免：JSON 里 "noVariants": true 的题只保留原题（内容安全阀）
+        var svc = new QuestionVariantService();
+        var baseQ = MakeBase();
+        baseQ.NoVariants = true;
+
+        var result = svc.Expand(baseQ, 5);
+
+        Assert.Single(result);
+        Assert.Same(baseQ, result[0]);
+    }
+
+    [Fact]
+    public void NoVariants_flag_still_allows_predefined_variants()
+    {
+        // 豁免只针对算法策略；作者手工定义的 Variants 照常使用
+        var svc = new QuestionVariantService();
+        var baseQ = MakeBase();
+        baseQ.NoVariants = true;
+        baseQ.Variants = new List<Question> { new() { Text = "Variante manuelle" } };
+
+        var result = svc.Expand(baseQ, 5);
+
+        Assert.Equal(2, result.Count);
+        Assert.Equal("Variante manuelle", result[1].Text);
+    }
+
+    [Fact]
+    public void Semantically_risky_variants_carry_honest_explanation_notes()
+    {
+        // 否定式 / 数值扰动 / 角色互换会破坏“解析 ↔ 正确答案”的对应关系：
+        // 这三类变体的解析必须以 🔀 诚实标注开头并保留原文；其余策略沿用原解析。
+        var svc = new QuestionVariantService();
+        var baseQ = new Question
+        {
+            Id = 7,
+            Text = "Quelle est la vitesse maximale dont vous devez vous assurer ?",
+            Category = "Priorité",
+            Difficulty = DifficultyLevel.Moyen,
+            Options = new List<string> { "50 km/h", "80 km/h", "30 km/h", "90 km/h" },
+            CorrectAnswerIndices = new List<int> { 0 },
+            Explanation = "En agglomération la limitation est de 50 km/h."
+        };
+
+        bool seenNegate = false, seenNumeric = false, seenSwap = false;
+        for (int i = 0; i < 200; i++)
+        {
+            foreach (var v in svc.Expand(baseQ, 5).Skip(1))
+            {
+                Assert.NotNull(v.Explanation);
+                var t = v.Text;
+                if (t.Contains("PAS") || t.Contains("INCORRECTE"))
+                {
+                    seenNegate = true;
+                    Assert.StartsWith("🔀", v.Explanation);
+                    Assert.Contains(baseQ.Explanation, v.Explanation);
+                }
+                else if (t.Contains("valeurs modifiées"))
+                {
+                    seenNumeric = true;
+                    Assert.StartsWith("🔀", v.Explanation);
+                    Assert.Contains("numérique", v.Explanation);
+                }
+                else if (t.Contains("l'autre conducteur") || t.Contains("L'autre usager"))
+                {
+                    seenSwap = true;
+                    Assert.StartsWith("🔀", v.Explanation);
+                    Assert.Contains("autre point de vue", v.Explanation);
+                }
+                else
+                {
+                    // 乱序 / 干扰项替换：语义未变，解析必须就是原解析
+                    Assert.Equal(baseQ.Explanation, v.Explanation);
+                }
+            }
+        }
+        Assert.True(seenNegate, "negate strategy never triggered in 200 rounds");
+        Assert.True(seenNumeric, "numeric strategy never triggered in 200 rounds");
+        Assert.True(seenSwap, "swap-role strategy never triggered in 200 rounds");
     }
 }

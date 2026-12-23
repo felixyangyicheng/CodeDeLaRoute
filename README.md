@@ -181,6 +181,15 @@ CodeDeLaRoute/
 ---
 ## 📝 Journal des modifications / Changelog / 改动日志
 
+### v2.4.8 — Finitions iOS + sécurité du contenu des variantes (2026-12-23)
+
+- 📱 **iOS standalone** — 16 `apple-touch-startup-image` (générées par `tools/_gen-ios-assets.py`, préchargées par le SW) : plus de flash blanc au lancement depuis l'écran d'accueil iOS ; icône `apple-touch-icon.png` opaque de taille pleine
+- 🐛 **Bug latent corrigé au passage** : `icon-512.png` était référencé par le manifeste et index.html **mais n'a jamais existé dans le dépôt** (404 en production) — regénéré depuis le PNG 192px maître (en attendant un ré-export vectoriel)
+- 🧠 **Qualité du contenu des variantes** :
+  - nouvelle propriété par question **`"noVariants": true`** dans le JSON — exempte les questions fragiles (explication liée à une valeur/valeur précise) des 5 stratégies algorithmiques ; les variantes manuelles restent utilisées
+  - les 3 stratégies sémantiquement risquées (**négation, inversion de rôle, perturbation numérique**) affichent désormais une **note honnête en tête d'explication** (« 🔀 … ») au lieu de resservir l'explication d'origine comme si de rien n'était
+  - +3 tests de verrouillage (67/67) : exemption `noVariants`, variantes manuelles conservées, chaque variante risquée porte sa note et garde le texte d'origine en dessous
+
 ### v2.4.7 — Plan « 15 étapes » : offline réelle, robustesse, CI unifiée (2026-12-23)
 
 Améliorations listées après v2.4.6, implémentées une par une (1 commit chacune) :

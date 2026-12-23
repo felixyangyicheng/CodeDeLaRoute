@@ -38,6 +38,12 @@ public class Question
     /// </summary>
     public List<Question> Variants { get; set; } = new();
 
+    /// <summary>
+    /// true = 本题豁免算法变体（否定式/数值扰动会破坏题干与解析的语义对应时，
+    /// 在 JSON 里逐题设 "noVariants": true）。手工定义的 Variants 不受影响。
+    /// </summary>
+    public bool NoVariants { get; set; }
+
     /// <summary>从题目文本中自动提取的法语驾考术语代码列表</summary>
     [JsonIgnore]
     public List<string> Termes => _termes ??= TermesGlossaire.ExtractTermes(this);
