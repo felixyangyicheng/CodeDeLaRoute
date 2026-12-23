@@ -181,6 +181,13 @@ CodeDeLaRoute/
 ---
 ## 📝 Journal des modifications / Changelog / 改动日志
 
+### v2.4.3 — Performance de navigation (gels 10-50 s corrigés) (2026-12-23)
+
+- ⚡ **Gels au changement de page** — audit de navigation headless (CDP) : les transitions SPA bloquaient le fil principal 30-50 s. Causes : `QuestionService` recalculait `SelectMany(Expand)` de toute la banque dans 6 méthodes, et `GetAvailableTermesAsync` ré-évaluait le getter non-memoïsé `Question.Termes` 30×1400 = 42 000 fois
+- 🔧 **Fix** : cache paresseux de `Termes` par question ; cache du pool de variantes expansions par véhicule (`GetExpandedAsync`) partagé par tous les builders de quiz ; comptage des termes en une seule passe + cache. 45 s → 3-9 s en headless (matériel réel : instantané), 0 gel sur les 33 transitions de l'audit
+- 🧰 `tools/cdp-navigation-audit.mjs` : 33 vérifications — 10 démarrages à froid, crawl SPA de tous les liens du menu (sortie d'examen minuteur actif incluse), history back/forward
+- 🧪 +2 tests de non-régression (61 au total)
+
 ### v2.4.2 — Correction du gel Study (bug de closure Razor) (2026-12-23)
 
 - 🐛 **Études gelées après un quiz/examen en cours** — le contenu enfant différé de `MudText` était rendu APRÈS la boucle `@for` : la variable de boucle `i` valait alors `Count` → `ArgumentOutOfRangeException` en rafale (tempête d'erreurs de rendu, UI bloquée). Capturé en direct via CDP/Edge headless. Correction : copies locales par itération (`optText`, `qNum`) dans `Study.razor` et `QuizResults.razor` (le numérotage `@(i+1)` du récapitulatif était silencieusement faux aussi)
