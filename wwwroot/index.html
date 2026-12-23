@@ -77,6 +77,21 @@
     </script>
 
     <script>
+        // Bandeau hors-ligne : écoute online/offline et notifie le circuit Blazor
+        // (MainLayout expose OnNetStatus via DotNetObjectReference).
+        window.__cdrWatchNet = function (dotRef) {
+            var fire = function () { dotRef.invokeMethodAsync('OnNetStatus', navigator.onLine); };
+            window.addEventListener('online', fire);
+            window.addEventListener('offline', fire);
+            window.__cdrNetDebug = fire;   // test CDP : force l'état courant
+            // test CDP : force une valeur arbitraire (setOfflineMode ne modifie pas
+            // navigator.onLine en headless, on injecte l'état directement)
+            window.__cdrNetForce = function (online) { dotRef.invokeMethodAsync('OnNetStatus', !!online); };
+            fire();                        // état initial
+        };
+    </script>
+
+    <script>
         // Préchauffage du module 3D : import en tâche de fond après le démarrage,
         // pour que le premier panneau « Simulation 3D » s'affiche sans attendre le
         // téléchargement/parse de three.js (~200Ko). Le Scene3D.razor réutilise la même

@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @using CodeDeLaRoute.Services
+@implements IDisposable
 @inject IJSRuntime JS
 
 <MudThemeProvider Theme="AppTheme.Current" @bind-IsDarkMode="_isDark" />
@@ -33,6 +34,16 @@
 
     <MudMainContent Class="pa-4">
         <MudContainer MaxWidth="MaxWidth.Medium">
+            @if (_offline)
+            {
+                <MudPaper Elevation="2" Class="pa-2 mb-3 d-flex align-center gap-2" Role="alert"
+                          Style="border-radius:10px; background:var(--mud-palette-warning); color:var(--mud-palette-warning-text);">
+                    <MudIcon Icon="@Icons.Material.Filled.CloudOff" Size="Size.Small" />
+                    <MudText Typo="Typo.body2" Style="font-weight:600;">
+                        Mode hors-ligne — contenu préchargé, scores toujours enregistrés.
+                    </MudText>
+                </MudPaper>
+            }
             @Body
         </MudContainer>
     </MudMainContent>
@@ -44,6 +55,10 @@
     /// <summary>全局暗色标志：true = 暗色（默认），false = 亮色。index.html 的启动脚本已按
     /// localStorage/系统偏好设好 html[data-theme]（加载屏不闪色），这里首帧后读取同一状态。</summary>
     private bool _isDark = true;
+
+    /// <summary>Bandeau hors-ligne (voir index.html __cdrWatchNet).</summary>
+    private bool _offline;
+    private DotNetObjectReference<MainLayout>? _netRef;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -62,8 +77,23 @@
             {
                 // JS 不可用（断线/隐私模式）：保持暗色默认
             }
+            try
+            {
+                _netRef = DotNetObjectReference.Create(this);
+                await JS.InvokeVoidAsync("__cdrWatchNet", _netRef);
+            }
+            catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
+            {
+                // 网络监听注册失败：不显示横幅即可，功能不受影响
+            }
         }
     }
+
+    [JSInvokable]
+    public void OnNetStatus(bool online)
+        => _ = InvokeAsync(() => { _offline = !online; StateHasChanged(); });
+
+    public void Dispose() => _netRef?.Dispose();
 
     private async Task OnThemeChanged(bool dark)
     {
