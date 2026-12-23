@@ -252,6 +252,7 @@ else
         startTime = DateTime.Now;
         questionStartTime = DateTime.Now;
         questionTimeLeft = EtgThemes.QuestionSeconds;
+        lastShownSecond = -1;   // 重开局后芯片需立即恢复刷新
         UpdateScene();
     }
 
@@ -272,12 +273,32 @@ else
     }
 
     /// <summary>
-    /// 启动 500ms 心跳计时器：考试模式下驱动每题 20 秒倒计时、
+    /// 启动心跳计时器。考试模式：500ms，驱动每题 20 秒倒计时、
     /// 超时自动提交（HandleTimeUp）与整卷 30 分钟到时强制交卷（ForceEndQuiz）。
+    /// 普通测验：只有 1s 用时芯片会变化 —— 降频到 1000ms，且仅在显示秒数变化时
+    /// 重渲染，避免每 500ms 对整页（题卡/选项/3D 面板）做无谓的 diff/patch。
     /// </summary>
     private void StartTimer()
     {
         timer?.Dispose();
+        if (!ExamMode)
+        {
+            timer = new System.Threading.Timer(_ =>
+            {
+                _ = InvokeAsync(() =>
+                {
+                    if (showResults) return;
+                    var shown = (int)(DateTime.Now - startTime).TotalSeconds;
+                    if (shown != lastShownSecond)
+                    {
+                        lastShownSecond = shown;
+                        StateHasChanged();
+                    }
+                });
+            }, null, 0, 1000);
+            return;
+        }
+
         timer = new System.Threading.Timer(_ =>
         {
             _ = InvokeAsync(() =>
@@ -294,6 +315,9 @@ else
             });
         }, null, 0, 500);   // 500ms：倒计时显示精度 1s、进度条 2.5% 步进，视觉无损、渲染减半
     }
+
+    /// <summary>普通模式用时芯片上次渲染的整秒值（避免同秒重复渲染）。</summary>
+    private int lastShownSecond = -1;
 
     /// <summary>
     /// 单题 20 秒倒计时归零：按答错自动提交并短暂展示后跳到下一题。
