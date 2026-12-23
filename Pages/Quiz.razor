@@ -62,22 +62,12 @@ else
         <MudText Typo="Typo.subtitle2">
             Question <strong>@(currentIndex + 1)</strong> / @questions.Count
         </MudText>
-        <div class="d-flex align-center gap-2">
-            @if (ExamMode)
-            {
-                <MudChip T="string" Size="Size.Small" Variant="Variant.Filled"
-                         Color="@(questionTimeLeft <= 5 ? Color.Error : questionTimeLeft <= 10 ? Color.Warning : Color.Primary)"
-                         Icon="@Icons.Material.Filled.HourglassBottom">
-                    @questionTimeLeft.ToString("0")s
-                </MudChip>
-            }
-            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined"
-                     Color="@(ExamMode && globalTimeLeft.TotalMinutes < 5 ? Color.Error : Color.Default)"
-                     Icon="@Icons.Material.Filled.Timer">
-                @FormatTimeDisplay()
-            </MudChip>
-        </div>
     </div>
+
+    @* 计时芯片 + 每题进度条：独立组件，500ms/1s tick 只 diff 这里（见 Components/QuizTimer.razor） *@
+    <QuizTimer Clock="_clock" QuestionStartElapsed="questionStartElapsed" ExamMode="ExamMode"
+               Running="@(ExamMode && !answered && !showResults)"
+               OnQuestionTimeout="HandleTimeUp" OnGlobalTimeout="ForceEndQuiz" />
 
     <div class="d-flex align-center gap-2 mb-3">
         <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">
@@ -121,14 +111,6 @@ else
     @* --- Progress bar --- *@
     <MudProgressLinear Value="@((double)(currentIndex + 1) / questions.Count * 100)" Color="Color.Primary"
                        Size="Size.Small" Class="mb-4" Style="border-radius:8px;" />
-
-    @* --- Per-question countdown bar (exam mode) --- *@
-    @if (ExamMode && !answered)
-    {
-        <MudProgressLinear Value="@(questionTimeLeft / EtgThemes.QuestionSeconds * 100)"
-                           Color="@(questionTimeLeft <= 5 ? Color.Error : questionTimeLeft <= 10 ? Color.Warning : Color.Primary)"
-                           Size="Size.Small" Class="mb-3" Style="border-radius:8px; height:6px;" />
-    }
 
     @* --- Question card --- *@
     <MudPaper Class="pa-6 mb-4" Elevation="3" Style="border-radius:16px;">
@@ -198,8 +180,6 @@ else
     private readonly System.Diagnostics.Stopwatch _clock = new();
     private TimeSpan endTime;
     private TimeSpan questionStartElapsed;
-    private double questionTimeLeft = EtgThemes.QuestionSeconds;
-    private System.Threading.Timer? timer;
 
     // 3D 场景可视化（three-scenes.js）
     private SceneSpec? scene;
@@ -217,12 +197,6 @@ else
     public string? TermesParam { get; set; }
     private List<string> SelectedTermes => TermesParam?.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList() ?? new();
 
-    private TimeSpan globalTimeLeft => ExamMode
-        ? TimeSpan.FromMinutes(EtgThemes.ExamMinutes) - _clock.Elapsed
-        : TimeSpan.Zero;
-    private bool GlobalTimeIsUp => ExamMode && globalTimeLeft <= TimeSpan.Zero;
-    private bool QuestionTimeIsUp => ExamMode && questionTimeLeft <= 0 && !answered;
-
     private Question CurrentQuestion => questions[currentIndex];
 
     protected override async Task OnInitializedAsync()
@@ -230,7 +204,6 @@ else
         questions = await LoadQuestionsAsync();
         loading = false;
         ResetQuizState();
-        StartTimer();
     }
 
     /// <summary>根据 URL 参数选择考试 / 术语 / 普通随机组卷。</summary>
@@ -259,8 +232,6 @@ else
         _clock.Restart();
         endTime = TimeSpan.Zero;
         questionStartElapsed = TimeSpan.Zero;
-        questionTimeLeft = EtgThemes.QuestionSeconds;
-        lastShownSecond = -1;   // 重开局后芯片需立即恢复刷新
         UpdateScene();
     }
 
@@ -279,53 +250,6 @@ else
             : null;
         showScene = false;
     }
-
-    /// <summary>
-    /// 启动心跳计时器。考试模式：500ms，驱动每题 20 秒倒计时、
-    /// 超时自动提交（HandleTimeUp）与整卷 30 分钟到时强制交卷（ForceEndQuiz）。
-    /// 普通测验：只有 1s 用时芯片会变化 —— 降频到 1000ms，且仅在显示秒数变化时
-    /// 重渲染，避免每 500ms 对整页（题卡/选项/3D 面板）做无谓的 diff/patch。
-    /// </summary>
-    private void StartTimer()
-    {
-        timer?.Dispose();
-        if (!ExamMode)
-        {
-            timer = new System.Threading.Timer(_ =>
-            {
-                _ = InvokeAsync(() =>
-                {
-                    if (showResults) return;
-                    var shown = (int)_clock.Elapsed.TotalSeconds;
-                    if (shown != lastShownSecond)
-                    {
-                        lastShownSecond = shown;
-                        StateHasChanged();
-                    }
-                });
-            }, null, 0, 1000);
-            return;
-        }
-
-        timer = new System.Threading.Timer(_ =>
-        {
-            _ = InvokeAsync(() =>
-            {
-                if (ExamMode && !answered && !showResults)
-                {
-                    var elapsed = (_clock.Elapsed - questionStartElapsed).TotalSeconds;
-                    questionTimeLeft = Math.Max(0, EtgThemes.QuestionSeconds - elapsed);
-
-                    if (GlobalTimeIsUp) ForceEndQuiz();
-                    else if (QuestionTimeIsUp) HandleTimeUp();
-                }
-                StateHasChanged();
-            });
-        }, null, 0, 500);   // 500ms：倒计时显示精度 1s、进度条 2.5% 步进，视觉无损、渲染减半
-    }
-
-    /// <summary>普通模式用时芯片上次渲染的整秒值（避免同秒重复渲染）。</summary>
-    private int lastShownSecond = -1;
 
     /// <summary>
     /// 单题 20 秒倒计时归零：按答错自动提交并短暂展示后跳到下一题。
@@ -348,7 +272,13 @@ else
         {
             _ = InvokeAsync(async () =>
             {
-                if (!showResults) await NextQuestion();
+                if (!showResults)
+                {
+                    await NextQuestion();
+                    // 定时器已移入 QuizTimer 子组件，页面不再有周期性渲染：
+                    // 这条渲染器上下文之外的续延必须显式刷新，否则 UI 停在旧题。
+                    StateHasChanged();
+                }
             });
         });
     }
@@ -358,7 +288,6 @@ else
     {
         if (showResults) return;
         endTime = _clock.Elapsed;
-        timer?.Dispose();
 
         // 将剩余未答题一律记错。已记录的（HandleTimeUp 超时条目）用 id 哈希去重，
         // 取代此前循环内 Any(...) 的 O(n²) 线性扫描。
@@ -432,14 +361,12 @@ else
             answered = false;
             selectedIndices = new();
             questionStartElapsed = _clock.Elapsed;
-            questionTimeLeft = EtgThemes.QuestionSeconds;
             UpdateScene();
             await PreloadNextImageAsync();
         }
         else
         {
             endTime = _clock.Elapsed;
-            timer?.Dispose();
             showResults = true;
             await SaveQuizResultAsync();
         }
@@ -459,7 +386,6 @@ else
     {
         questions = await LoadQuestionsAsync();
         ResetQuizState();
-        StartTimer();
     }
 
     private void GoHome() => Navigation.NavigateTo("/");
@@ -492,18 +418,7 @@ else
         _ => Color.Default
     };
 
-    private string FormatTimeDisplay()
-    {
-        if (ExamMode)
-        {
-            var cd = globalTimeLeft;
-            return cd.TotalSeconds > 0
-                ? $"{(int)cd.TotalMinutes:D2}:{cd.Seconds:D2}"
-                : "00:00";
-        }
-        var elapsed = _clock.Elapsed;
-        return $"{(int)elapsed.TotalMinutes:D2}:{elapsed.Seconds:D2}";
-    }
-
-    public void Dispose() => timer?.Dispose();
+    // 计时/超时逻辑已迁至 Components/QuizTimer.razor（子组件自身 IDisposable，
+    // 随本组件卸载一并清理）；页面级不再有周期性渲染。
+    public void Dispose() { }
 }

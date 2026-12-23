@@ -1,0 +1,107 @@
+@using CodeDeLaRoute.Models
+@implements IDisposable
+
+@* 计时显示独立组件：500ms（考试）/1s（普通）心跳只重渲染本组件
+   （两个小芯片 + 每题进度条），题卡/选项/3D 面板不再每 tick 参与 diff。
+   超时事件回调给 Quiz.razor 处理（HandleTimeUp / ForceEndQuiz）。 *@
+
+<div class="d-flex align-center gap-2 flex-wrap" style="width:100%; justify-content:flex-end;">
+    @if (ExamMode && (_questionTimeLeft > 0 || Running))
+    {
+        <MudChip T="string" Size="Size.Small" Variant="Variant.Filled"
+                 Color="@(_questionTimeLeft <= 5 ? Color.Error : _questionTimeLeft <= 10 ? Color.Warning : Color.Primary)"
+                 Icon="@Icons.Material.Filled.HourglassBottom">
+            @_questionTimeLeft.ToString("0")s
+        </MudChip>
+    }
+    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined"
+             Color="@(ExamMode && _globalLeft.TotalMinutes < 5 ? Color.Error : Color.Default)"
+             Icon="@Icons.Material.Filled.Timer">
+        @FormatTimeDisplay()
+    </MudChip>
+    @if (ExamMode && Running)
+    {
+        @* flex-basis:100% → 换行独占一行，等效原来 header 下方的全宽倒计时条 *@
+        <MudProgressLinear Value="@(_questionTimeLeft / EtgThemes.QuestionSeconds * 100)"
+                           Color="@(_questionTimeLeft <= 5 ? Color.Error : _questionTimeLeft <= 10 ? Color.Warning : Color.Primary)"
+                           Size="Size.Small" Class="mb-3"
+                           Style="border-radius:8px; height:6px; flex-basis:100%;" />
+    }
+</div>
+
+@code {
+    /// <summary>共享单调时钟（父组件拥有，整场计时基准）。</summary>
+    [Parameter, EditorRequired] public System.Diagnostics.Stopwatch Clock { get; set; } = null!;
+    /// <summary>当前题开始时刻（Clock.Elapsed 快照）；换题时父组件更新 → 本组件重置倒计时。</summary>
+    [Parameter] public TimeSpan QuestionStartElapsed { get; set; }
+    [Parameter] public bool ExamMode { get; set; }
+    /// <summary>考试超时事件源仅在 Running（未答题、未出结果）时触发。</summary>
+    [Parameter] public bool Running { get; set; }
+    [Parameter] public EventCallback OnQuestionTimeout { get; set; }
+    [Parameter] public EventCallback OnGlobalTimeout { get; set; }
+
+    private double _questionTimeLeft = EtgThemes.QuestionSeconds;
+    private TimeSpan _globalLeft = TimeSpan.Zero;
+    private int _lastShownSecond = -1;
+    private System.Threading.Timer? _timer;
+
+    protected override void OnInitialized()
+    {
+        ScheduleTimer();
+        Update();   // 首帧就有正确读数，避免 0 闪一下
+    }
+
+    protected override void OnParametersSet()
+    {
+        // 换题（QuestionStartElapsed 前进）→ 解冻倒计时显示
+        if (Running && ExamMode && (Clock.Elapsed - QuestionStartElapsed).TotalSeconds < 1)
+            _questionTimeLeft = EtgThemes.QuestionSeconds;
+    }
+
+    private void ScheduleTimer()
+    {
+        _timer?.Dispose();
+        var period = ExamMode ? 500 : 1000;
+        _timer = new System.Threading.Timer(_ => _ = InvokeAsync(Tick), null, period, period);
+    }
+
+    private void Tick()
+    {
+        Update();
+    }
+
+    private void Update()
+    {
+        var now = Clock.Elapsed;
+        _globalLeft = TimeSpan.FromMinutes(EtgThemes.ExamMinutes) - now;
+
+        if (ExamMode && Running)
+        {
+            var qElapsed = (now - QuestionStartElapsed).TotalSeconds;
+            _questionTimeLeft = Math.Max(0, EtgThemes.QuestionSeconds - qElapsed);
+
+            if (_globalLeft <= TimeSpan.Zero) _ = OnGlobalTimeout.InvokeAsync();
+            else if (_questionTimeLeft <= 0) _ = OnQuestionTimeout.InvokeAsync();
+        }
+
+        // 普通模式只有 1s 用时芯片会变化 → 按秒门控渲染；考试模式 bar 在动，每 tick 都渲染（但仅本组件）
+        var shown = (int)now.TotalSeconds;
+        if (ExamMode || shown != _lastShownSecond)
+        {
+            _lastShownSecond = shown;
+            StateHasChanged();
+        }
+    }
+
+    private string FormatTimeDisplay()
+    {
+        if (ExamMode)
+            return _globalLeft.TotalSeconds > 0
+                ? $"{(int)_globalLeft.TotalMinutes:D2}:{_globalLeft.Seconds:D2}"
+                : "00:00";
+        var elapsed = Clock.Elapsed;
+        return $"{(int)elapsed.TotalMinutes:D2}:{elapsed.Seconds:D2}";
+    }
+
+    public void Dispose() => _timer?.Dispose();
+}
