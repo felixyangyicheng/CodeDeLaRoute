@@ -77,7 +77,14 @@ public class QuestionService
             return cached;
 
         var baseQuestions = await GetQuestionsAsync(vehicle);
-        var expanded = baseQuestions.SelectMany(q => _variantService.Expand(q, 5)).ToList();
+        // 首次展开变体 + 预热 Termes 惰性缓存是纯 CPU 工作：放后台线程执行，
+        // 让出 UI 线程保持响应（弱设备首访术语页/测验页不再出现数秒冻结）。
+        var expanded = await Task.Run(() =>
+        {
+            var list = baseQuestions.SelectMany(q => _variantService.Expand(q, 5)).ToList();
+            foreach (var q in list) _ = q.Termes; // 预热，后续所有页面直接命中缓存
+            return list;
+        });
         _expandedCache[vehicle] = expanded;
         return expanded;
     }
