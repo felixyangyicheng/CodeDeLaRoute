@@ -77,6 +77,18 @@
     </script>
 
     <script>
+        // Préchauffage du module 3D : import en tâche de fond après le démarrage,
+        // pour que le premier panneau « Simulation 3D » s'affiche sans attendre le
+        // téléchargement/parse de three.js (~200Ko). Le Scene3D.razor réutilise la même
+        // URL → le module map du navigateur déduplique, aucun double chargement.
+        (function () {
+            var warm = function () { try { import('./js/three-scenes.js').catch(function () { }); } catch (e) { } };
+            if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 8000 });
+            else setTimeout(warm, 4000);
+        })();
+    </script>
+
+    <script>
         // Watchdog de démarrage : si l'écran « Chargement... » est toujours affiché après 15 s
         // (HTML/empreintes périmés venus d'un cache ancien → ressources 404), recharger une fois
         // en contournant le cache HTTP grâce à un paramètre anti-cache.
