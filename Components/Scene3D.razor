@@ -18,7 +18,7 @@
     else if (state == LoadState.Failed)
     {
         <div class="scene3d-loading">
-            <MudText Typo="Typo.body2" Color="Color.Secondary">🎬 Rendu 3D indisponible sur cet appareil</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">🎬 3D en pause — préférence « animations réduites » ou WebGL indisponible</MudText>
         </div>
     }
     <canvas id="@canvasId" class="scene3d-canvas" style="opacity:@(state == LoadState.Ready ? 1 : 0);"></canvas>

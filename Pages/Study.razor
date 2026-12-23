@@ -202,11 +202,24 @@ else
     private string vehicle = "auto";
     private bool showScene;
 
-    /// <summary>当前题目的 3D 场景规格（无匹配场景时为 null）。</summary>
-    private SceneSpec? Spec =>
-        filteredQuestions.Count > 0 && currentIndex < filteredQuestions.Count
-            ? SceneResolver.Resolve(filteredQuestions[currentIndex])
-            : null;
+    private int specForIndex = -1;
+    private SceneSpec? specCache;
+
+    /// <summary>当前题目的 3D 场景规格（无匹配场景时为 null）。按题号记忆化，避免每次渲染重复解析。</summary>
+    private SceneSpec? Spec
+    {
+        get
+        {
+            if (specForIndex == currentIndex) return specCache;
+            specForIndex = currentIndex;
+            specCache = filteredQuestions.Count > 0 && currentIndex < filteredQuestions.Count
+                ? SceneResolver.Resolve(filteredQuestions[currentIndex])
+                : null;
+            return specCache;
+        }
+    }
+
+    private void InvalidateSpecCache() { specForIndex = -1; specCache = null; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -218,6 +231,7 @@ else
     {
         allQuestions = await QuestionService.GetAllQuestionsAsync(v);
         categories = await QuestionService.GetCategoriesAsync(v);
+        InvalidateSpecCache();
         ApplyFilters();
     }
 
@@ -243,6 +257,7 @@ else
 
         filteredQuestions = query.ToList();
         currentIndex = 0;
+        InvalidateSpecCache();
     }
 
     private void PreviousQuestion()
@@ -260,5 +275,6 @@ else
         var rng = new Random();
         filteredQuestions = filteredQuestions.OrderBy(_ => rng.NextInteger<int>()).ToList();
         currentIndex = 0;
+        InvalidateSpecCache();
     }
 }

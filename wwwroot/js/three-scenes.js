@@ -21,7 +21,7 @@ function makeRenderer(canvas) {
     const r = new THREE.WebGLRenderer({ canvas, antialias: true });
     r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap;   // PCFSoftShadowMap a été retiré dans r188
     return r;
 }
 
@@ -584,6 +584,8 @@ const registry = new Map();
 let nextId = 1;
 
 export function create(canvasId, type, options = {}) {
+    // Respecte « préférence : animations réduites » (accessibilité + économie mobile)
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return -1;
     const canvas = document.getElementById(canvasId);
     if (!canvas) return -1;
     const factory = SCENES[type] || sceneRoad;
@@ -611,9 +613,10 @@ export function create(canvasId, type, options = {}) {
     ro.observe(canvas);
     eng.ro = ro;
 
-    const clock = new THREE.Clock();
+    const clock = new THREE.Timer();
     const loop = () => {
         eng.raf = requestAnimationFrame(loop);
+        clock.update();
         const dt = Math.min(clock.getDelta(), 0.05);
         if (eng.tick) eng.tick(dt);
         const camPos = camera.position;

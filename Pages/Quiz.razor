@@ -265,7 +265,7 @@ else
     }
 
     /// <summary>
-    /// 启动 250ms 心跳计时器：考试模式下驱动每题 20 秒倒计时、
+    /// 启动 500ms 心跳计时器：考试模式下驱动每题 20 秒倒计时、
     /// 超时自动提交（HandleTimeUp）与整卷 30 分钟到时强制交卷（ForceEndQuiz）。
     /// </summary>
     private void StartTimer()
@@ -285,7 +285,7 @@ else
                 }
                 StateHasChanged();
             });
-        }, null, 0, 250);
+        }, null, 0, 500);   // 500ms：倒计时显示精度 1s、进度条 2.5% 步进，视觉无损、渲染减半
     }
 
     /// <summary>

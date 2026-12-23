@@ -13,6 +13,10 @@
 
     <!-- SDK 安全检查：构建时检查 SDK 版本是否有已知漏洞或已 EOL -->
     <CheckSdkVulnerabilities>true</CheckSdkVulnerabilities>
+
+    <!-- 移除 ICU 国际化数据（启动包省 ~588KB brotli）。本应用只做简单大小写折叠与固定格式
+         日期（dd/MM/yyyy），Invariant 模式的内置 Unicode 简单折转表覆盖法语重音字母。 -->
+    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
   <ItemGroup>
