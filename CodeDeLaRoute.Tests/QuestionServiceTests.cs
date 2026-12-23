@@ -27,6 +27,32 @@ public class QuestionServiceTests
     }
 
     [Fact]
+    public async Task ExpandedPool_and_termes_counts_are_cached()
+    {
+        var svc = CreateService();
+        var first = await svc.GetAllQuestionsAsync("auto");
+        var second = await svc.GetAllQuestionsAsync("auto");
+        Assert.Same(first, second); // 只读共享缓存，避免每次切页重新展开变体
+
+        var t1 = await svc.GetAvailableTermesAsync("auto");
+        var t2 = await svc.GetAvailableTermesAsync("auto");
+        Assert.Equal(t1.Select(x => x.Count), t2.Select(x => x.Count));
+    }
+
+    [Fact]
+    public void Question_Termes_is_lazy_cached()
+    {
+        var q = new Question
+        {
+            Text = "vitesse maximale ?",
+            Options = new List<string> { "50 km/h" },
+            Explanation = "limitation de vitesse",
+            Category = "Vitesse"
+        };
+        Assert.Same(q.Termes, q.Termes); // 同一列表实例：不再每次重新扫描 30 个术语
+    }
+
+    [Fact]
     public async Task All_json_questions_are_wellformed()
     {
         var http = new HttpClient(new DataFileHandler()) { BaseAddress = new Uri("http://localhost/") };

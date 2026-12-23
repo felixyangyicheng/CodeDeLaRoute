@@ -38,7 +38,9 @@ public class Question
 
     /// <summary>从题目文本中自动提取的法语驾考术语代码列表</summary>
     [JsonIgnore]
-    public List<string> Termes => TermesGlossaire.ExtractTermes(this);
+    public List<string> Termes => _termes ??= TermesGlossaire.ExtractTermes(this);
+
+    private List<string>? _termes;
 
     /// <summary>
     /// 将项目自定义分类映射到 ETG 官方 10 个主题代码。

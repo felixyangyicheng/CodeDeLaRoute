@@ -14,6 +14,10 @@ public class QuestionService
     private readonly QuestionVariantService _variantService;
     private readonly Dictionary<string, List<Question>> _cache = new();
     private readonly Random _random = new();
+    /// <summary>车辆类型 → 展开变体后的完整题池（只读缓存，组卷方法都用 LINQ 生成新列表）</summary>
+    private readonly Dictionary<string, List<Question>> _expandedCache = new();
+    /// <summary>车辆类型 → 可用术语及题数（缓存）</summary>
+    private readonly Dictionary<string, List<(string Code, string Name, string Icon, int Count)>> _termesCache = new();
 
     /// <summary>JSON 反序列化选项：属性名不区分大小写</summary>
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -64,6 +68,21 @@ public class QuestionService
     }
 
     /// <summary>
+    /// 获取（并缓存）指定车型展开变体后的完整题池。此前每个组卷方法都对整个基础题库
+    /// 重新 SelectMany(Expand)，切页时造成 10-50 秒级的主线程阻塞。
+    /// </summary>
+    private async Task<List<Question>> GetExpandedAsync(string vehicle)
+    {
+        if (_expandedCache.TryGetValue(vehicle, out var cached))
+            return cached;
+
+        var baseQuestions = await GetQuestionsAsync(vehicle);
+        var expanded = baseQuestions.SelectMany(q => _variantService.Expand(q, 5)).ToList();
+        _expandedCache[vehicle] = expanded;
+        return expanded;
+    }
+
+    /// <summary>
     /// 异步获取指定车辆类型的所有分类名称（去重排序）。
     /// </summary>
     /// <param name="vehicle">车辆类型："auto" 或 "moto"</param>
@@ -92,12 +111,8 @@ public class QuestionService
     /// <param name="vehicle">车辆类型："auto" 或 "moto"</param>
     public async Task<List<Question>> GetRandomQuizAsync(int count = 10, string? category = null, string vehicle = "auto")
     {
-        var baseQuestions = await GetQuestionsAsync(vehicle);
-        var source = category != null
-            ? baseQuestions.Where(q => q.Category == category).ToList()
-            : baseQuestions;
-
-        var expanded = source.SelectMany(q => _variantService.Expand(q, 5)).ToList();
+        var pool = await GetExpandedAsync(vehicle);
+        var expanded = category != null ? pool.Where(q => q.Category == category).ToList() : pool;
         return expanded.OrderBy(_ => _random.NextInteger<int>()).Take(Math.Min(count, expanded.Count)).ToList();
     }
 
@@ -109,9 +124,7 @@ public class QuestionService
     /// <param name="vehicle">车辆类型："auto" 或 "moto"</param>
     public async Task<List<Question>> GetTermeQuizAsync(int count, string termeCode, string vehicle = "auto")
     {
-        var baseQuestions = await GetQuestionsAsync(vehicle);
-        var expanded = baseQuestions
-            .SelectMany(q => _variantService.Expand(q, 5))
+        var expanded = (await GetExpandedAsync(vehicle))
             .Where(q => q.Termes.Contains(termeCode))
             .ToList();
 
@@ -125,10 +138,8 @@ public class QuestionService
     /// </summary>
     public async Task<List<Question>> GetMultiTermeQuizAsync(int count, List<string> termeCodes, string vehicle = "auto")
     {
-        var baseQuestions = await GetQuestionsAsync(vehicle);
         var codeSet = termeCodes.ToHashSet();
-        var expanded = baseQuestions
-            .SelectMany(q => _variantService.Expand(q, 5))
+        var expanded = (await GetExpandedAsync(vehicle))
             .Where(q => q.Termes.Any(t => codeSet.Contains(t)))
             .ToList();
 
@@ -142,14 +153,25 @@ public class QuestionService
     /// </summary>
     public async Task<List<(string Code, string Name, string Icon, int Count)>> GetAvailableTermesAsync(string vehicle = "auto")
     {
-        var baseQuestions = await GetQuestionsAsync(vehicle);
-        var expanded = baseQuestions.SelectMany(q => _variantService.Expand(q, 5)).ToList();
+        if (_termesCache.TryGetValue(vehicle, out var cached))
+            return cached;
 
-        return TermesGlossaire.All
-            .Select(t => (t.Code, t.Name, t.Icon, Count: expanded.Count(q => q.Termes.Contains(t.Code))))
+        var expanded = await GetExpandedAsync(vehicle);
+
+        // 单趟计数：每题的 Termes（已惰性缓存）只扫一次；旧写法是 30 术语 × 1400 题 = 42 000 次全量扫描
+        var counts = new Dictionary<string, int>();
+        foreach (var q in expanded)
+            foreach (var t in q.Termes)
+                counts[t] = counts.TryGetValue(t, out var c) ? c + 1 : 1;
+
+        var result = TermesGlossaire.All
+            .Select(t => (t.Code, t.Name, t.Icon, Count: counts.TryGetValue(t.Code, out var c2) ? c2 : 0))
             .Where(t => t.Count > 0)
             .OrderByDescending(t => t.Count)
             .ToList();
+
+        _termesCache[vehicle] = result;
+        return result;
     }
 
     /// <summary>
@@ -159,18 +181,17 @@ public class QuestionService
     /// <param name="vehicle">车辆类型："auto" 或 "moto"</param>
     public async Task<List<Question>> GetExamQuizAsync(string vehicle = "auto")
     {
-        var baseQuestions = await GetQuestionsAsync(vehicle);
-        var expanded = baseQuestions
-            .SelectMany(q => _variantService.Expand(q, 5))
+        var pool = await GetExpandedAsync(vehicle);
+        var expanded = pool
             .GroupBy(q => q.ThemeCode)
             .ToDictionary(g => g.Key, g => g.ToList());
 
         var result = new List<Question>();
         foreach (var (code, name, quota, icon) in EtgThemes.All)
         {
-            if (expanded.TryGetValue(code, out var pool) && pool.Count > 0)
+            if (expanded.TryGetValue(code, out var themePool) && themePool.Count > 0)
             {
-                var taken = pool.OrderBy(_ => _random.NextInteger<int>()).Take(Math.Min(quota, pool.Count)).ToList();
+                var taken = themePool.OrderBy(_ => _random.NextInteger<int>()).Take(Math.Min(quota, themePool.Count)).ToList();
                 result.AddRange(taken);
             }
         }
@@ -179,9 +200,8 @@ public class QuestionService
         if (result.Count < EtgThemes.TotalQuestions)
         {
             var remaining = EtgThemes.TotalQuestions - result.Count;
-            var allExpanded = baseQuestions.SelectMany(q => _variantService.Expand(q, 5)).ToList();
             var usedIds = result.Select(q => q.Id).ToHashSet();
-            var fillers = allExpanded
+            var fillers = pool
                 .Where(q => !usedIds.Contains(q.Id))
                 .OrderBy(_ => _random.NextInteger<int>())
                 .Take(remaining)
@@ -211,8 +231,7 @@ public class QuestionService
     /// </summary>
     public async Task<List<Question>> GetAllQuestionsAsync(string vehicle = "auto")
     {
-        var baseQuestions = await GetQuestionsAsync(vehicle);
-        return baseQuestions.SelectMany(q => _variantService.Expand(q, 5)).ToList();
+        return await GetExpandedAsync(vehicle);
     }
 
     /// <summary>
