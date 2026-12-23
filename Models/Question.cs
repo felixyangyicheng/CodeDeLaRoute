@@ -191,15 +191,28 @@ public static class TermesGlossaire
     };
 
     /// <summary>
+    /// 小写化关键词索引：静态构建一次。此前 ExtractTermes 每次调用都对 ~200 个关键词
+    /// 重复 ToLowerInvariant()（×1450 题首次展开时开销显著），且 LINQ 双重 Where/Any 有分配。
+    /// 字段声明顺序在 All 之后，保证初始化次序。
+    /// </summary>
+    private static readonly (string Code, string[] Keywords)[] LowerIndex =
+        All.Select(t => (t.Code, System.Array.ConvertAll(t.Keywords, k => k.ToLowerInvariant()))).ToArray();
+
+    /// <summary>
     /// 从问题文本中提取匹配的术语代码列表。
     /// </summary>
     public static List<string> ExtractTermes(Question q)
     {
         var text = $"{q.Text} {string.Join(" ", q.Options)} {q.Explanation} {q.Category}".ToLowerInvariant();
-        return All
-            .Where(t => t.Keywords.Any(k => text.Contains(k.ToLowerInvariant())))
-            .Select(t => t.Code)
-            .ToList();
+        var result = new List<string>();
+        foreach (var (code, keywords) in LowerIndex)
+        {
+            foreach (var k in keywords)
+            {
+                if (text.Contains(k)) { result.Add(code); break; }
+            }
+        }
+        return result;
     }
 
     /// <summary>
