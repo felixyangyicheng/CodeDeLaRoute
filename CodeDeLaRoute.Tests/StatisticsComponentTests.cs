@@ -37,7 +37,7 @@ public class StatisticsComponentTests
             }).ToList();
             json = JsonSerializer.Serialize(list);
         }
-        ctx.JSInterop.Setup<string>("localStorage.getItem", "cdlr_history").SetResult(json);
+        ctx.JSInterop.Setup<string>("localStorage.getItem", "cdlr_history").SetResult(json ?? "");
         ctx.Services.AddSingleton<StatisticsService>();
         return ctx;
     }

@@ -121,6 +121,26 @@
     </script>
 
     <script>
+        // Notifie Blazor quand un NOUVEAU service worker prend le contrôle (déploiement
+        // survenu onglet ouvert) → MainLayout affiche un snackbar « recharger ».
+        // base === null = première visite (contrôleur pas encore né) : pas de notif.
+        // Défini ICI (synchrone, avant Blazor) plutôt que dans register().then : course finie.
+        window.__cdrSwNotify = function (dotRef) {
+            var base = navigator.serviceWorker.controller;
+            var fired = false;
+            var notify = function () {
+                if (fired || !base) return;
+                var cur = navigator.serviceWorker.controller;
+                if (cur && cur !== base) { fired = true; dotRef.invokeMethodAsync('OnSwUpdated'); }
+            };
+            navigator.serviceWorker.addEventListener('controllerchange', notify);
+            window.__cdrSwDebug = function () {   // test CDP : force la notification
+                if (!fired && dotRef) { fired = true; dotRef.invokeMethodAsync('OnSwUpdated'); }
+            };
+        };
+    </script>
+
+    <script>
         // Watchdog de démarrage : si l'écran « Chargement... » est toujours affiché après 15 s
         // (HTML/empreintes périmés venus d'un cache ancien → ressources 404), recharger une fois
         // en contournant le cache HTTP grâce à un paramètre anti-cache.
