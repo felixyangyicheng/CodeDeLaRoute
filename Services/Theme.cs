@@ -1,6 +1,17 @@
+using System.Reflection;
 using MudBlazor;
 
 namespace CodeDeLaRoute.Services;
+
+/// <summary>应用元信息：版本号从 csproj &lt;Version&gt;/&lt;InformationalVersion&gt; 编译进程序集，
+/// 运行时读出自定义特性 —— 单一事实来源（历史上 AppBar 徽章曾停在过时的 v1.0）。</summary>
+public static class AppInfo
+{
+    public static string Version { get; } =
+        typeof(AppInfo).Assembly
+            .GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>()?
+            .InformationalVersion?.Split('+')[0] ?? "dev";
+}
 
 /// <summary>
 /// 应用主题（全局单例）：亮/暗双调色板，由 MainLayout 的 MudThemeProvider 绑定
