@@ -32,11 +32,7 @@ public class QuestionService
     /// <summary>车辆类型 → 分类名列表（去重排序缓存）</summary>
     private readonly Dictionary<string, List<string>> _categoriesCache = new();
 
-    /// <summary>JSON 反序列化选项：属性名不区分大小写</summary>
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    // （反射式 JsonSerializerOptions 已被 AppJsonContext 源生成取代 —— WASM 下解析快数倍）
 
     /// <summary>
     /// 构造函数，由 DI 容器注入 HttpClient 和变体服务。
@@ -64,7 +60,7 @@ public class QuestionService
         var suppFile = vehicle == "moto" ? "data/questions_moto_supplement.json" : "data/questions_auto_supplement.json";
 
         // 两份题库并行下载（此前串行两次 HTTP 往返，冷启动首屏多等一个 RTT）
-        var baseTask = _http.GetFromJsonAsync<List<Question>>(baseFile, JsonOptions);
+        var baseTask = _http.GetFromJsonAsync(baseFile, AppJsonContext.Default.ListQuestion);
         var suppTask = GetSupplementAsync(suppFile);
 
         var questions = await baseTask ?? new List<Question>();
@@ -89,7 +85,7 @@ public class QuestionService
             if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
                 return null;
             resp.EnsureSuccessStatusCode();
-            return await resp.Content.ReadFromJsonAsync<List<Question>>(JsonOptions);
+            return await resp.Content.ReadFromJsonAsync(AppJsonContext.Default.ListQuestion);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
