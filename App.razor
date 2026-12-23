@@ -1,6 +1,36 @@
+@implements IDisposable
+@inject NavigationManager Nav
+
 <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
-        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)"/>
+        @* Recovery boundary: une page qui plante (render/interop) affiche un panneau de
+           reprise au lieu de tuer toute l'UI via #blazor-error-ui. Changement d'URL → Recover()
+           automatique, la nouvelle page repart propre. *@
+        <ErrorBoundary @ref="_pageBoundary">
+            <ChildContent>
+                <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+            </ChildContent>
+            <ErrorContent>
+                <MudPaper Class="pa-8 mt-8 text-center" Elevation="3" Style="border-radius:16px; max-width:560px; margin-inline:auto;">
+                    <MudIcon Icon="@Icons.Material.Filled.BuildCircle" Size="Size.Large" Color="Color.Warning" />
+                    <MudText Typo="Typo.h6" Class="mt-3" Style="font-weight:700;">Oups — cette page a rencontré une erreur</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">
+                        L'application continue de fonctionner : réessayez, ou revenez à l'accueil.
+                        (détail technique : <code>@context?.GetType().Name</code>)
+                    </MudText>
+                    <div class="d-flex justify-center gap-3 mt-5">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.Refresh"
+                                   OnClick="RecoverPage">
+                            Réessayer
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined" Href="/" Color="Color.Default">
+                            Accueil
+                        </MudButton>
+                    </div>
+                </MudPaper>
+            </ErrorContent>
+        </ErrorBoundary>
         <FocusOnNavigate RouteData="@routeData" Selector="h1" />
     </Found>
 </Router>
@@ -9,3 +39,26 @@
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
+
+@code {
+    private ErrorBoundary? _pageBoundary;
+
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+
+    /// <summary>Naviguer ailleurs efface l'état d'erreur (sinon le panneau resterait collé
+    /// tant que l'utilisateur ne clique pas Réessayer).</summary>
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        if (_pageBoundary is null) return;
+        try { _pageBoundary.Recover(); }
+        catch (InvalidOperationException) { /* renderer en cours de disposition */ }
+    }
+
+    private void RecoverPage()
+    {
+        try { _pageBoundary?.Recover(); }
+        catch (InvalidOperationException) { }
+    }
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}
