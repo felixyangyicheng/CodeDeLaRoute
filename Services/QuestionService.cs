@@ -320,6 +320,13 @@ public class QuestionService
     }
 
     /// <summary>
+    /// 空闲预热：首页渲染后调用，提前完成该车型的变体展开 + Termes 惰性缓存。
+    /// GetExpandedAsync 内部分片让出主线程，预热期间 UI 可正常交互；
+    /// 之后用户进测验/学习/术语页就是秒开（一次性成本从首考挪到首页空闲期）。
+    /// </summary>
+    public Task WarmUpAsync(string vehicle = "auto") => GetExpandedAsync(vehicle);
+
+    /// <summary>
     /// 同步获取所有题目（缓存已加载时使用）。
     /// </summary>
     public List<Question> GetAllQuestions(string vehicle = "auto")

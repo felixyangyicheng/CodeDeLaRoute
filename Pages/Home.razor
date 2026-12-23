@@ -104,6 +104,17 @@
         categories = await QuestionService.GetCategoriesAsync(vehicle);
     }
 
+    /// <summary>首帧后预热当前车型的变体池（协作式分片，不卡 UI）；
+    /// 失败静默——测验页会自行重试同一路径。</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try { await QuestionService.WarmUpAsync(vehicle); }
+            catch { /* 题库未就绪：留给测验页首次加载兜底 */ }
+        }
+    }
+
     private async Task SwitchToAuto() => await SwitchVehicle("auto");
     private async Task SwitchToMoto() => await SwitchVehicle("moto");
 
@@ -112,6 +123,7 @@
         vehicle = v;
         selectedCategory = null;
         categories = await QuestionService.GetCategoriesAsync(vehicle);
+        try { await QuestionService.WarmUpAsync(vehicle); } catch { }
     }
 
     private void StartQuiz()
