@@ -181,6 +181,12 @@ CodeDeLaRoute/
 ---
 ## 📝 Journal des modifications / Changelog / 改动日志
 
+### v2.4.2 — Correction du gel Study (bug de closure Razor) (2026-12-23)
+
+- 🐛 **Études gelées après un quiz/examen en cours** — le contenu enfant différé de `MudText` était rendu APRÈS la boucle `@for` : la variable de boucle `i` valait alors `Count` → `ArgumentOutOfRangeException` en rafale (tempête d'erreurs de rendu, UI bloquée). Capturé en direct via CDP/Edge headless. Correction : copies locales par itération (`optText`, `qNum`) dans `Study.razor` et `QuizResults.razor` (le numérotage `@(i+1)` du récapitulatif était silencieusement faux aussi)
+- 🧰 **`tools/_cdp-*.mjs`** — 2 smoke tests navigateur headless (Edge via DevTools Protocol, Node ≥ 22) : examen → navigation Study (0 erreur de rendu) et parcours complet quiz → résultats → détail
+- 🌐 Vérifié en production : parcours mini-quiz 5 questions (y compris questions à choix multiples), 0 exception, récap correct
+
 ### v2.4.1 — Feedback 3D & Mode Étude (2026-12-22)
 
 - ✅ **Retour de réponse en 3D** : à la validation d'une réponse, un dôme pulsant survole le véhicule sujet de la scène — 🟢 vert = correct, 🔴 rouge = faute (`setOutcome()` JS + paramètre `Outcome` du composant `Scene3D`)
